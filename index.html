@@ -2613,15 +2613,15 @@ function openTh(){un&&un();const h=E("thh");h.innerHTML="";h.onclick=null;h.styl
   const act=mk("div","kdh-act");act.append(pill("phone",K_Cx("call"),()=>K_startCall(o)),pill("vcam",K_Cx("v"),()=>K_startCall(o,true)),pill("more","more",()=>kpUserMenu(o,UM[o])));h.append(act)}
  const dl=()=>{const c=inbox.find(z=>z.id==room);return c&&c.del&&c.del[me.uid]&&c.del[me.uid].toMillis?c.del[me.uid].toMillis():0};
  const mr=()=>{if(room&&room!="general"&&inbox.some(z=>z.id==room))setDoc(doc(db,"chats",room),{rd:{[me.uid]:serverTimestamp()}},{merge:true}).catch(()=>{})};
- const m=E("cm");m.innerHTML="";delete m.dataset.kr;
- const rend=s=>{const sn=window.KDC&&window.KDC.snap(m,room);m.innerHTML="";let pv=0,lastD=null,pi=null;
+ const m=E("cm");m.innerHTML="";delete m.dataset.kr;kdPin=true;kdWatch();
+ const rend=s=>{const sn=window.KDC&&window.KDC.snap(m,room),stick=kdPin||m.dataset.kr!==room,top0=m.scrollTop;m.innerHTML="";let pv=0,lastD=null,pi=null;
   s.docs.slice().reverse().forEach(x=>{const d=x.data({serverTimestamps:"estimate"}),mine=d.uid==me.uid;if((d.hid||[]).includes(me.uid)||tms(d)<=dl()||(!mine&&KD_BL(d.uid)))return;const b=mk("div","m "+(mine?"u":"bt"));const tt=tms(d);if(!pv||tt-pv>900000){m.append(mk("div","tsp",tf(d)));pi=null}pv=tt;lastD=d;
    if(!mine&&room=="general"){const ow=isV(d.uid),nb=mk("b",null,d.name+(ow?" ":"\n"));if(ow){nb.append(VB(14));nb.append(document.createTextNode("\n"))}nb.style.cursor="pointer";nb.onclick=()=>openU(d.uid);b.append(nb)};if(d.text.startsWith("§call|")){const q=d.text.split("|");b.append(K_callCard(q[1],+q[2]||0,mine,tf(d),q[3]=="1"))}else if(d.text.startsWith("§stk|")&&SLM[d.text.slice(5)]){b.classList.add("stk");b.append(slimeEl(d.text.slice(5)))}else if(d.att&&d.att.fid){b.classList.add("att");if(d.att.k=="img")b.classList.add("ai");b.append(K_attCard(d,mine,tf(d),room))}else{b.classList.add("tx");b.append(document.createTextNode(d.text+"\u2003"))}b.append(mk("span","lb",tf(d)));
    window.KDC&&window.KDC.bind(b,x.id,d,{room,me:me.uid,who:()=>({uid:me.uid,name:MY.name||MY.username||me.displayName||"User",photo:MY.photo||""}),targets:()=>[["general",T.cgen],...inbox.filter(c=>c.id.includes("_")).map(c=>[c.id,nm(UM[c.id.split("_").find(u=>u!=me.uid)])])]});
-   if(mine){m.append(b);pi=null}else{const w=mk("div","mr"),a=av(UM[d.uid]||{name:d.name,photo:d.photo},36);a.style.cursor="pointer";a.onclick=()=>openU(d.uid);if(pi&&pi.uid==d.uid)pi.a.style.visibility="hidden";pi={uid:d.uid,a};w.append(a,b);m.append(w)}});seenEl=null;if(lastD&&lastD.uid==me.uid&&room!="general"){seenEl=mk("div","seen");m.append(seenEl);lastMine={t:tms(lastD)};paintSeen()}window.scrollTo(0,document.body.scrollHeight);window.KDC&&window.KDC.play(sn,m,room);if(!s.metadata.hasPendingWrites)mr()};
+   if(mine){m.append(b);pi=null}else{const w=mk("div","mr"),a=av(UM[d.uid]||{name:d.name,photo:d.photo},36);a.style.cursor="pointer";a.onclick=()=>openU(d.uid);if(pi&&pi.uid==d.uid)pi.a.style.visibility="hidden";pi={uid:d.uid,a};w.append(a,b);m.append(w)}});seenEl=null;if(lastD&&lastD.uid==me.uid&&room!="general"){seenEl=mk("div","seen");m.append(seenEl);lastMine={t:tms(lastD)};paintSeen()}if(stick)kdDown();else m.scrollTop=top0;window.KDC&&window.KDC.play(sn,m,room);if(!s.metadata.hasPendingWrites)mr()};
  const c0=TC[room],rk=room;if(c0)rend(c0);else m.innerHTML='<div class="kdm"><i class="kdsp"></i></div>';
  un=onSnapshot(query(collection(db,"chats",rk,"msgs"),orderBy("ts","desc"),limit(100)),s=>{TC[rk]=s;const ks=Object.keys(TC);if(ks.length>10)delete TC[ks[0]];if(room==rk)rend(s)},e=>{if(!c0)m.textContent=e.code})}
-async function send(){const i=E("ci"),t=i.value.trim();if(!t||!me||Date.now()-lt<1000)return;lt=Date.now();i.value="";const id=room;
+async function send(){const i=E("ci"),t=i.value.trim();if(!t||!me||Date.now()-lt<1000)return;lt=Date.now();i.value="";kdDown();const id=room;
  try{const mref=await addDoc(collection(db,"chats",id,"msgs"),{uid:me.uid,name:MY.name||MY.username||me.displayName||"User",photo:MY.photo||"",text:t.slice(0,500),...(window.KDC&&window.KDC.take()),ts:serverTimestamp()});
   if(id!="general"&&PUSH_URL)fetch(PUSH_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({chatId:id,msgId:mref.id}),keepalive:true}).catch(()=>{});
   if(id!="general")await setDoc(doc(db,"chats",id),{members:id.split("_"),last:t.slice(0,80),lu:me.uid,ts:serverTimestamp()},{merge:true})}catch(e){alert(e.message)}}
@@ -2658,10 +2658,16 @@ function slimeEl(id,sz){const m=SLM[id];if(!m)return document.createTextNode("")
  w.innerHTML='<svg class="slm '+m.c+'" viewBox="0 0 120 120"><ellipse class="sh" cx="60" cy="108" rx="38" ry="5" fill="#000" opacity=".35"/><g class="bw"><path d="'+SB+'" fill="url(#kdsg)"/><ellipse cx="42" cy="44" rx="15" ry="8" fill="#fff" opacity=".28" transform="rotate(-25 42 44)"/><path d="M30 98Q60 106 90 98" stroke="#57008a" stroke-width="4" fill="none" opacity=".25" stroke-linecap="round"/>'+m.f()+'</g></svg>';return w}
 
 let stkBase=window.innerHeight,stkDone=null,stkT=0;
+let kdPin=true,stkRaf=0;
+function kdDown(){const m=E("cm");if(m){kdPin=true;m.scrollTop=m.scrollHeight}}
+function kdWatch(){const m=E("cm");if(!m||m.kdW)return;m.kdW=1;const keep=()=>{if(kdPin)m.scrollTop=m.scrollHeight};
+ m.addEventListener("scroll",()=>{kdPin=m.scrollHeight-m.scrollTop-m.clientHeight<80},{passive:true});m.addEventListener("load",keep,true);
+ if(window.ResizeObserver)new ResizeObserver(keep).observe(m)}
+function stkSoon(){if(!stkRaf)stkRaf=requestAnimationFrame(()=>{stkRaf=0;stkH()})}
 function stkH(){const vv=window.visualViewport,ci=E("ci"),foc=!!ci&&document.activeElement===ci;
  if(!foc&&!stkDone)stkBase=window.innerHeight;
  let kb=vv?Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop)):0;if(kb<80)kb=0;
- const R=document.documentElement;R.style.setProperty("--kb",kb+"px");R.classList.toggle("kbo",kb>0);
+ const R=document.documentElement;R.style.setProperty("--kb",kb+"px");if(vv&&vv.scale<=1.01){R.style.setProperty("--vvh",Math.round(vv.height)+"px");R.style.setProperty("--vvt",Math.max(0,Math.round(vv.offsetTop))+"px")}R.classList.toggle("kbo",kb>0);
  const real=Math.max(kb,stkBase-window.innerHeight);
  if(real>150&&(foc||stkDone))try{localStorage.setItem("kd_kb",String(real))}catch(e){}
  let h=300;try{h=+localStorage.getItem("kd_kb")||300}catch(e){}
@@ -2674,21 +2680,21 @@ function stkOpen(on,now){const p=E("stp"),th=E("th");if(!p||!th)return;const was
  if(now){th.classList.add("nt");requestAnimationFrame(()=>requestAnimationFrame(()=>th.classList.remove("nt")))}
  stkH();p.classList.toggle("on",o);p.setAttribute("aria-hidden",o?"false":"true");th.classList.toggle("sto",o);
  const b=E("ce");if(b){b.classList.toggle("on",o);b.innerHTML=o?STK_KB:STK_SM;b.setAttribute("aria-label",o?"Клавиатура":"Стикеры")}
- if(o){const ci=E("ci");if(ci)ci.blur();window.scrollTo(0,document.body.scrollHeight);setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),320)}}
+ if(o){const ci=E("ci");if(ci)ci.blur();kdDown()}}
 /* клавиатура поднимается: панель стоит на месте и убирается без анимации, когда клавиатура уже видна, поэтому поле ввода не прыгает и не прячется */
 function stkSwap(){const p=E("stp");if(!p||!p.classList.contains("on"))return;clearTimeout(stkT);
- const done=()=>{clearTimeout(stkT);stkDone=null;stkOpen(false,true);setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)};
+ const done=()=>{clearTimeout(stkT);stkDone=null;stkOpen(false,true)};
  stkDone=done;stkT=setTimeout(done,800)}
 function stkInit(){stkOpen(false,true);const ce=E("ce");
  if(ce&&!ce.dataset.k){ce.dataset.k=1;ce.innerHTML=STK_SM;ce.setAttribute("aria-label","Стикеры");
   ce.onclick=()=>{const p=E("stp");if(p&&p.classList.contains("on")){const ci=E("ci");stkSwap();if(ci)ci.focus({preventScroll:true})}else stkOpen(true)};
   E("ci").addEventListener("focus",stkSwap)}
  {const cm=E("cm");if(cm&&!cm.dataset.k){cm.dataset.k=1;cm.addEventListener("click",()=>{const p=E("stp");if(p&&p.classList.contains("on"))stkOpen(false)})}}
- if(!window.__stkK){window.__stkK=1;window.addEventListener("resize",stkH);if(window.visualViewport){window.visualViewport.addEventListener("resize",stkH);window.visualViewport.addEventListener("scroll",stkH)}document.addEventListener("focusout",()=>setTimeout(stkH,60))}
+ if(!window.__stkK){window.__stkK=1;window.addEventListener("resize",stkSoon);if(window.visualViewport){window.visualViewport.addEventListener("resize",stkSoon);window.visualViewport.addEventListener("scroll",stkSoon)}document.addEventListener("focusout",()=>setTimeout(stkH,60))}
  stkH();
  if(E("stp")||!E("th"))return;const p=document.createElement("div");p.id="stp";p.setAttribute("aria-hidden","true");const g=document.createElement("div");g.className="stg";
  Object.keys(SLM).forEach((k,i)=>{const b=document.createElement("button");b.type="button";b.className="stb";b.style.setProperty("--i",i);b.setAttribute("aria-label",SLM_NAMES[k]);b.append(slimeEl(k));b.onclick=()=>sendStk(k);g.append(b)});p.append(g);E("th").append(p)}
-async function sendStk(k){if(!me||room==null||!SLM[k]||Date.now()-lt<700)return;lt=Date.now();const id=room;
+async function sendStk(k){if(!me||room==null||!SLM[k]||Date.now()-lt<700)return;lt=Date.now();kdDown();const id=room;
  try{const mref=await addDoc(collection(db,"chats",id,"msgs"),{uid:me.uid,name:MY.name||MY.username||me.displayName||"User",photo:MY.photo||"",text:"§stk|"+k,ts:serverTimestamp()});
   if(id!="general"&&PUSH_URL)fetch(PUSH_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({chatId:id,msgId:mref.id}),keepalive:true}).catch(()=>{});
   if(id!="general")await setDoc(doc(db,"chats",id),{members:id.split("_"),last:"Стикер",lu:me.uid,ts:serverTimestamp()},{merge:true})}catch(e){alert(e.message)}}
@@ -2728,7 +2734,7 @@ async function K_attSend(f){
  if(!isImg&&f.size>ATMAX){toast(AX("big"),0);return}
  atBusy=true;
  const m=E("cm"),p=mk("div","m u att pend"),w=mk("div","atf"),c=mk("div","atc ld");c.innerHTML=isImg?AT_IMG:AT_FILE;
- const r=mk("div","atr");r.append(mk("div","atn",f.name||AX("photo")),mk("div","ats",K_sz(f.size)));w.append(c,r);p.append(w);m.append(p);window.scrollTo(0,document.body.scrollHeight);
+ const r=mk("div","atr");r.append(mk("div","atn",f.name||AX("photo")),mk("div","ats",K_sz(f.size)));w.append(c,r);p.append(w);m.append(p);kdDown();
  try{
   let data,type=f.type||"application/octet-stream",att;
   if(isImg){const u=URL.createObjectURL(f);try{const full=await photoData(u),th=await K_thumb(u);data=full.split(",")[1];type="image/jpeg";att={k:"img",th}}finally{URL.revokeObjectURL(u)}}
@@ -2780,7 +2786,7 @@ function K_attCard(d,mine,tm,rid){
  const go=async e=>{e.stopPropagation();if(c.classList.contains("ld"))return;c.classList.add("ld");try{await K_attSave(a,rid);c.innerHTML=AT_FILE}catch(er){toast(AX("fail"),0)}c.classList.remove("ld")};
  c.onclick=go;n.onclick=go;return w}
 window.R.chat=()=>{const b=E("c-chat");if(!me){login(b);return}
- if(!E("ib")){b.innerHTML='<div id="ib"></div><div id="th" hidden><div class="hd" id="thh"></div><div id="cm"></div><div class="bar"><button id="ca" type="button"></button><div class="cw"><input id="ci" maxlength="500" autocomplete="off"><button id="ce" type="button"></button></div><button id="cs"></button><button id="cvm" type="button"></button></div><input type="file" id="cf1" accept="image/*" hidden><input type="file" id="cf2" hidden><input type="file" id="cf3" accept="image/*" capture="environment" hidden></div>';E("cs").onclick=send;E("cvm").onclick=()=>{const id=room;if(id!=null&&window.KDC)window.KDC.record((b,d,w)=>K_voiceSend(id,b,d,w))};E("ci").onkeydown=e=>{if(e.key=="Enter")send()};E("ca").onclick=K_attMenu;swipeBack(E("th"),()=>[E("thh"),E("cm"),E("th").querySelector(".bar")],()=>{const b=E("thh").querySelector("button");if(b)b.click()},e=>!!e.target.closest("input,textarea,video,audio"));["cf1","cf2","cf3"].forEach(k=>E(k).onchange=e=>{const f=e.target.files[0];e.target.value="";K_attSend(f)});E("ci").onpaste=e=>{const f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0];if(f){e.preventDefault();K_attSend(f)}}}
+ if(!E("ib")){b.innerHTML='<div id="ib"></div><div id="th" hidden><div class="hd" id="thh"></div><div id="cm"></div><div class="bar"><button id="ca" type="button"></button><div class="cw"><input id="ci" maxlength="500" autocomplete="off" enterkeyhint="send"><button id="ce" type="button"></button></div><button id="cs"></button><button id="cvm" type="button"></button></div><input type="file" id="cf1" accept="image/*" hidden><input type="file" id="cf2" hidden><input type="file" id="cf3" accept="image/*" capture="environment" hidden></div>';E("cs").onclick=send;E("cs").onpointerdown=e=>e.preventDefault();E("cvm").onclick=()=>{const id=room;if(id!=null&&window.KDC)window.KDC.record((b,d,w)=>K_voiceSend(id,b,d,w))};E("ci").onkeydown=e=>{if(e.key=="Enter"&&!e.isComposing)send()};E("ca").onclick=K_attMenu;swipeBack(E("th"),()=>[E("thh"),E("cm"),E("th").querySelector(".bar")],()=>{const b=E("thh").querySelector("button");if(b)b.click()},e=>!!e.target.closest("input,textarea,video,audio"));["cf1","cf2","cf3"].forEach(k=>E(k).onchange=e=>{const f=e.target.files[0];e.target.value="";K_attSend(f)});E("ci").onpaste=e=>{const f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0];if(f){e.preventDefault();K_attSend(f)}}}
  stkInit();E("ci").placeholder=T.cph;E("cs").innerHTML=SEND;window.KDC&&window.KDC.recBtn(E("cvm"));E("ca").innerHTML=AT_CLIP;E("ca").setAttribute("aria-label",AX("att"));E("cs").setAttribute("aria-label",T.ask);const th=room!=null;E("ib").hidden=th;E("th").hidden=!th;nav();if(th)openTh();else{K_pstop();inb()}};
 const UNT={
  ru:{t:"Придумайте имя пользователя",h:"Минимум 6 символов: маленькие латинские буквы, цифры, точка или _. По нему вас будут находить другие.",ph:"например: dilshod2026",b:"Продолжить",c:"Выйти",k:"Это имя уже занято, выберите другое",s:"Минимум 6 символов",x:"Только латинские буквы, цифры, . и _"},
@@ -5844,4 +5850,19 @@ if(document.readyState==="complete")setTimeout(start,400);else window.addEventLi
 </script>
 <script type="module" src="projects.js"></script>
 <script type="module" src="chat.js"></script>
+<style id="kd-composer">
+/* экран чата: колонка высотой ровно в видимую область, прокручивается только список сообщений */
+html:has(#v-chat:not([hidden]) #th:not([hidden])),html:has(#v-chat:not([hidden]) #th:not([hidden])) body{overflow:hidden;overscroll-behavior:none}
+html body #c-chat #th:not([hidden]){position:fixed;left:0;right:0;top:var(--vvt,0px);height:100vh;height:var(--vvh,100dvh);display:flex;flex-direction:column;overflow:hidden;z-index:20;background:inherit}
+body:has(#v-chat:not([hidden]) #th:not([hidden])) #c-chat #th #thh{position:relative;top:auto;flex:none;margin:0}
+html body #c-chat #th #cm{flex:1;min-height:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;overflow-anchor:none;padding:10px max(16px,calc((100vw - 980px)/2 + 16px)) 40px;scrollbar-width:none}
+#c-chat #th #cm>*{flex-shrink:0}
+#c-chat #th #cm>:first-child{margin-top:auto}
+html body #c-chat #th #cm .m{animation:none}
+html body #c-chat #th .bar{position:relative;bottom:auto;flex:none;transition:none}
+html.kbo body #c-chat #th .bar,html body #c-chat #th.sto .bar{padding-bottom:10px}
+#c-chat #th.sto{padding-bottom:var(--stkh,300px)}
+html body #c-chat #th .bar input{transition:border-color .2s}
+body:has(#v-chat:not([hidden]) #th:not([hidden])) .kc-down{bottom:calc(var(--kb,0px) + 90px + env(safe-area-inset-bottom,0px));z-index:23}
+</style>
 </body></html>

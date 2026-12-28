@@ -30,11 +30,11 @@ const st=el("style");st.textContent=`#cm .m{animation:none!important}#cm .m{tran
 document.head.append(st);
 const born=new Map();
 const rowsOf=m=>[...m.children].map(r=>{const b=r.dataset.mid?r:r.querySelector("[data-mid]");return b&&{r,id:b.dataset.mid,mine:b.classList.contains("u")}}).filter(Boolean);
-function snap(m,room){if(m.dataset.kr!==room)return null;const list=rowsOf(m).map(o=>({...o,box:o.r.getBoundingClientRect()}));list.up=document.body.scrollHeight-innerHeight-scrollY>150;return list}
+function snap(m,room){if(m.dataset.kr!==room)return null;const list=rowsOf(m).map(o=>({...o,box:o.r.getBoundingClientRect()}));list.up=m.scrollHeight-m.clientHeight-m.scrollTop>150;return list}
 function play(old,m,room){m.dataset.kr=room;setTimeout(upd,0);if(!old)return;
  const now=Date.now(),was=new Map(old.map(o=>[o.id,o])),cur=rowsOf(m),have=new Set(cur.map(o=>o.id)),last=cur[cur.length-1];
  /* читаете старые сообщения: не прыгаем вниз */
- if(old.up&&!(last&&last.mine&&!was.has(last.id))){const a=old.find(o=>o.box.top>=0&&have.has(o.id));if(a)scrollBy(0,cur.find(o=>o.id==a.id).r.getBoundingClientRect().top-a.box.top)}
+ if(old.up&&!(last&&last.mine&&!was.has(last.id))){const a=old.find(o=>o.box.top>=0&&have.has(o.id));if(a)m.scrollBy(0,cur.find(o=>o.id==a.id).r.getBoundingClientRect().top-a.box.top)}
  if(calm())return;
  for(let i=cur.length-1;i>=0&&!was.has(cur[i].id);i--)born.set(cur[i].id,now);
  cur.forEach(o=>{const t=born.get(o.id),age=now-t;
@@ -46,7 +46,7 @@ function play(old,m,room){m.dataset.kr=room;setTimeout(upd,0);if(!old)return;
 /* удалённое сообщение рассыпается на частицы слева направо */
 function dust(o,m){const g=o.r,box=o.box,base=m.getBoundingClientRect(),bub=g.dataset.mid?g:g.querySelector("[data-mid]"),ms=600;
  m.style.position="relative";delete bub.dataset.mid;g.getAnimations().forEach(a=>a.cancel());
- g.style.cssText+=`;position:absolute!important;left:${box.left-base.left}px;top:${box.top-base.top}px;width:${box.width}px;height:${box.height}px;margin:0!important;pointer-events:none`;
+ g.style.cssText+=`;position:absolute!important;left:${box.left-base.left}px;top:${box.top-base.top+m.scrollTop}px;width:${box.width}px;height:${box.height}px;margin:0!important;pointer-events:none`;
  m.append(g);const r=bub.getBoundingClientRect(),W=innerWidth,H=innerHeight,k=Math.min(devicePixelRatio||1,2),cv=el("canvas");
  cv.width=W*k;cv.height=H*k;cv.style.cssText=`position:fixed;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;z-index:9998`;document.body.append(cv);
  const x=cv.getContext("2d");x.scale(k,k);const colors=["#a78bfa","#7c5cd6","#c4b5fd","#ffffff"],ps=[];
@@ -86,8 +86,8 @@ addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
 /* кнопка «вниз» */
 const down=el("button","kc-down");down.type="button";down.setAttribute("aria-label","down");down.innerHTML=svg(IC.down);document.body.append(down);
-const far=()=>document.body.scrollHeight-innerHeight-scrollY>300,upd=()=>down.classList.toggle("on",!!ctx&&far());
-down.onclick=()=>scrollTo({top:document.body.scrollHeight,behavior:"smooth"});addEventListener("scroll",upd,{passive:true});
+const far=()=>{const m=document.getElementById("cm");return !!m&&m.scrollHeight-m.clientHeight-m.scrollTop>300},upd=()=>down.classList.toggle("on",!!ctx&&far());
+down.onclick=()=>{const m=document.getElementById("cm");m&&m.scrollTo({top:m.scrollHeight,behavior:"smooth"})};addEventListener("scroll",upd,{passive:true,capture:true});
 async function react(m,e){const me=ctx.me;try{await updateDoc(doc(db,"chats",m.room,"msgs",m.id),{["r."+me]:m.d.r&&m.d.r[me]==e?deleteField():e})}catch(x){alert(T().err)}}
 const emojiRow=m=>(close,menuBox)=>{const w=el("div","kc-er");
  const add=(e,i)=>{const b=btn(e,()=>{close();react(m,e)});b.style.animationDelay=(40+i*30)+"ms";w.append(b)};EMO.forEach(add);
