@@ -1761,10 +1761,10 @@ function login(b){b.innerHTML="";
  e.oninput=()=>{if(step==2){step=1;wf.hidden=true;w.value="";up=0;setMode();pb.setAttribute("aria-label",X("cm"));er.textContent=""}};
  setMode();card.append(h,sub,ef,wf,er,or,g,sw);b.append(card);kpConsent(b);
  if(T.cnote)b.append(mk("p","au-note",T.cnote))}
-window.VS.push("me","edit","user","find","owner","support","reels");
-["me","edit","user","find","owner","support","reels"].forEach(x=>{const m=document.createElement("main");m.id="v-"+x;m.hidden=true;m.innerHTML='<div class="wrap pg" id="c-'+x+'"></div>';document.body.insertBefore(m,document.querySelector("script"))});
-const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',ai:'<path d="M10 6c.7 4.3 2.7 6.3 7 7-4.3.7-6.3 2.7-7 7-.7-4.3-2.7-6.3-7-7 4.3-.7 6.3-2.7 7-7z"/><path d="M18 2.5c.3 2 1.2 2.9 3.2 3.2-2 .3-2.9 1.2-3.2 3.2-.3-2-1.2-2.9-3.2-3.2 2-.3 2.9-1.2 3.2-3.2z"/>',chat:'<path d="M21 3L3 10l7 3 3 7z"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',reels:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M8.5 3l3 5.5M14 3l3 5.5"/><path d="M10.2 12.6v4.8l4.1-2.4z"/>'};
-const bn=mk("nav");bn.id="bn";bn.innerHTML=["home","ai","chat","reels","find"].map(k=>'<button data-nv="'+k+'"><svg viewBox="0 0 24 24">'+IC[k]+'</svg></button>').join("")+'<button data-nv="me" id="nvm"></button>';document.body.append(bn);
+window.VS.push("me","edit","user","find","owner","support","reels","projects");
+["me","edit","user","find","owner","support","reels","projects"].forEach(x=>{const m=document.createElement("main");m.id="v-"+x;m.hidden=true;m.innerHTML='<div class="wrap pg" id="c-'+x+'"></div>';document.body.insertBefore(m,document.querySelector("script"))});
+const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',ai:'<path d="M10 6c.7 4.3 2.7 6.3 7 7-4.3.7-6.3 2.7-7 7-.7-4.3-2.7-6.3-7-7 4.3-.7 6.3-2.7 7-7z"/><path d="M18 2.5c.3 2 1.2 2.9 3.2 3.2-2 .3-2.9 1.2-3.2 3.2-.3-2-1.2-2.9-3.2-3.2 2-.3 2.9-1.2 3.2-3.2z"/>',chat:'<path d="M21 3L3 10l7 3 3 7z"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',reels:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M8.5 3l3 5.5M14 3l3 5.5"/><path d="M10.2 12.6v4.8l4.1-2.4z"/>',projects:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'};
+const bn=mk("nav");bn.id="bn";bn.innerHTML=["home","ai","chat","projects","find"].map(k=>'<button data-nv="'+k+'"><svg viewBox="0 0 24 24">'+IC[k]+'</svg></button>').join("")+'<button data-nv="me" id="nvm"></button>';document.body.append(bn);
 bn.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.nv=="chat")room=null;window.show(b.dataset.nv)};
 function navAv(){const b=E("nvm");b.innerHTML="";b.append(av(me?MY:{},30))}
 function nav(){document.body.classList.toggle("nonav",window.curV=="ai"||(window.curV=="chat"&&room!=null));document.body.classList.toggle("nothome",window.curV!="home")}
@@ -4014,6 +4014,7 @@ function kpBlWatch(u){KB.u1&&KB.u1();KB.u2&&KB.u2();KB.u1=KB.u2=null;KB.mine=new
  if(!u)return;
  KB.u1=onSnapshot(query(collection(db,"blocks"),where("a","==",u.uid)),s=>{KB.mine=new Set(s.docs.map(d=>d.data().b));kpBlRefresh()},()=>{});
  KB.u2=onSnapshot(query(collection(db,"blocks"),where("b","==",u.uid)),s=>{KB.by=new Set(s.docs.map(d=>d.data().a));kpBlRefresh()},()=>{})}
+window.KDF={KB:{get mine(){return KB.mine},get by(){return KB.by}},menu:(uid,pid,title)=>{if(!pid)return kpUserMenu(uid,UM[uid]);kpSheet("",[[KPX("rep"),()=>kpReport("post","project:"+pid,uid,title)],[KPX("blk"),()=>kpBlock(uid),"dg"]])}};
 async function kpBlock(uid){if(!me||!uid||uid==me.uid)return;if(!confirm(KPX("blkQ")))return;
  try{await setDoc(doc(db,"blocks",me.uid+"_"+uid),{a:me.uid,b:uid,ts:serverTimestamp()});deleteDoc(doc(db,"follows",me.uid+"_"+uid)).catch(()=>{});
   KB.mine.add(uid);toast(KPX("blkOk"),1);
@@ -4088,7 +4089,7 @@ function kpDelete(){const u=auth.currentUser;if(!me||!u)return;const pw=(u.provi
   go.disabled=cn.disabled=true;
   try{await kpReauth(u,i2.value)}catch(e){go.disabled=cn.disabled=false;er.textContent=/wrong-password|invalid-credential|invalid-login/.test(e.code||"")?KPX("delBadPw"):KPX("delRe");return}
   go.textContent=KPX("delBusy");o.onclick=null;
-  try{await kpWipe(u);await deleteUser(u)}catch(e){go.disabled=cn.disabled=false;go.textContent=KPX("delGo");er.textContent=KPX("delRe");return}
+  try{await kpWipe(u);try{for(const d of (await getDocs(query(collection(db,"projects"),where("uid","==",u.uid)))).docs)await deleteDoc(d.ref)}catch(e){}await deleteUser(u)}catch(e){go.disabled=cn.disabled=false;go.textContent=KPX("delGo");er.textContent=KPX("delRe");return}
   try{localStorage.removeItem("kd_duo");localStorage.removeItem("kySH_"+u.uid)}catch(e){}
   o.remove();toast(KPX("delDone"),1);signOut(auth).catch(()=>{});window.show("home")}}
 const _shKP=window.show;window.show=function(v){_shKP(v);if(v=="set")kpSetPaint()};
@@ -5552,8 +5553,8 @@ html #bn button:active{transform:scale(.9)}
 /* v140: линия-вкладка нижнего меню едет за активной кнопкой (SVG поверх, кнопки не затронуты) */
 (function(){try{
 var D=document,NS="http://www.w3.org/2000/svg";
-var LB={ru:["Главная","ИИ","Чаты","Reels","Поиск","Профиль"],uz:["Asosiy","AI","Chat","Reels","Qidiruv","Profil"],en:["Home","AI","Chats","Reels","Search","Profile"],zh:["首页","AI","聊天","Reels","搜索","我的"],es:["Inicio","IA","Chats","Reels","Buscar","Perfil"],de:["Start","KI","Chats","Reels","Suche","Profil"]};
-var KEYS=["home","ai","chat","reels","find","me"];
+var LB={ru:["Главная","ИИ","Чаты","Проекты","Поиск","Профиль"],uz:["Asosiy","AI","Chat","Loyiha","Qidiruv","Profil"],en:["Home","AI","Chats","Projects","Search","Profile"],zh:["首页","AI","聊天","项目","搜索","我的"],es:["Inicio","IA","Chats","Proyectos","Buscar","Perfil"],de:["Start","KI","Chats","Projekte","Suche","Profil"]};
+var KEYS=["home","ai","chat","projects","find","me"];
 var bn,svg,pLine,pBump,pFill,gB,clipR,W=0,H=0,cx=null,raf=0,last=null,ready=false;
 function el(n,a,p){var e=D.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 function labels(){var l=(D.documentElement.lang||"uz").slice(0,2),a=LB[l]||LB.en;
@@ -5820,4 +5821,5 @@ function start(){
 if(document.readyState==="complete")setTimeout(start,400);else window.addEventListener("load",function(){setTimeout(start,400)});
 }catch(e){}})();
 </script>
+<script type="module" src="projects.js"></script>
 </body></html>
