@@ -2743,6 +2743,17 @@ async function K_attSend(f){
   if(id!="general")await setDoc(doc(db,"chats",id),{members:id.split("_"),last:label.slice(0,80),lu:me.uid,ts:serverTimestamp()},{merge:true})
  }catch(e){toast(e.code=="permission-denied"?XF("pd2"):(e.message||e.code||AX("fail")),0)}
  finally{atBusy=false;p.remove()}}
+async function K_voiceSend(id,blob,dur,wave){
+ if(!me)return;
+ try{if(blob.size>ATMAX||blob.size>700000){toast(AX("big"),0);return}
+  const data=await K_b64(blob),type=blob.type||"audio/webm",name="voice-"+dur+"-"+wave+(type=="audio/mp4"?".m4a":".webm"),sz=blob.size;
+  const fref=doc(collection(db,"chats",id,"files"));
+  await setDoc(fref,{uid:me.uid,name,type,sz,data,ts:serverTimestamp()});
+  const att={k:"file",n:name,s:sz,t:type,fid:fref.id},label="🎤 "+Math.floor(dur/60)+":"+String(dur%60).padStart(2,"0");
+  const mref=await addDoc(collection(db,"chats",id,"msgs"),{uid:me.uid,name:MY.name||MY.username||me.displayName||"User",photo:MY.photo||"",text:label,att,ts:serverTimestamp()});
+  if(id!="general"&&PUSH_URL)fetch(PUSH_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({chatId:id,msgId:mref.id}),keepalive:true}).catch(()=>{});
+  if(id!="general")await setDoc(doc(db,"chats",id),{members:id.split("_"),last:label,lu:me.uid,ts:serverTimestamp()},{merge:true})
+ }catch(e){toast(e.code=="permission-denied"?XF("pd2"):(e.message||e.code||AX("fail")),0)}}
 async function K_attFetch(a,rid){
  if(atCache.has(a.fid))return atCache.get(a.fid);
  const s=await getDoc(doc(db,"chats",rid,"files",a.fid));if(!s.exists())throw new Error(AX("fail"));
@@ -2763,13 +2774,14 @@ function K_attCard(d,mine,tm,rid){
  const a=d.att,w=mk("div"),tt=tm+(mine?" ✓":"");
  if(a.k=="img"&&typeof a.th=="string"&&a.th.startsWith("data:image/")){
   w.className="atim";const im=mk("img");im.src=a.th;im.alt="";im.onclick=e=>{e.stopPropagation();K_imgView(a,rid)};w.append(im,mk("span","att-t",tt));return w}
+ const vc=window.KDC&&window.KDC.voiceCard(a,tt,()=>K_attFetch(a,rid));if(vc)return vc;
  w.className="atf";const c=mk("div","atc");c.innerHTML=mine?AT_FILE:AT_DL;
  const r=mk("div","atr"),n=mk("div","atn",String(a.n||"file")),s=mk("div","ats");s.append(mk("span",null,K_sz(+a.s||0)),mk("span",null,tt));r.append(n,s);w.append(c,r);
  const go=async e=>{e.stopPropagation();if(c.classList.contains("ld"))return;c.classList.add("ld");try{await K_attSave(a,rid);c.innerHTML=AT_FILE}catch(er){toast(AX("fail"),0)}c.classList.remove("ld")};
  c.onclick=go;n.onclick=go;return w}
 window.R.chat=()=>{const b=E("c-chat");if(!me){login(b);return}
- if(!E("ib")){b.innerHTML='<div id="ib"></div><div id="th" hidden><div class="hd" id="thh"></div><div id="cm"></div><div class="bar"><button id="ca" type="button"></button><div class="cw"><input id="ci" maxlength="500" autocomplete="off"><button id="ce" type="button"></button></div><button id="cs"></button></div><input type="file" id="cf1" accept="image/*" hidden><input type="file" id="cf2" hidden><input type="file" id="cf3" accept="image/*" capture="environment" hidden></div>';E("cs").onclick=send;E("ci").onkeydown=e=>{if(e.key=="Enter")send()};E("ca").onclick=K_attMenu;swipeBack(E("th"),()=>[E("thh"),E("cm"),E("th").querySelector(".bar")],()=>{const b=E("thh").querySelector("button");if(b)b.click()},e=>!!e.target.closest("input,textarea,video,audio"));["cf1","cf2","cf3"].forEach(k=>E(k).onchange=e=>{const f=e.target.files[0];e.target.value="";K_attSend(f)});E("ci").onpaste=e=>{const f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0];if(f){e.preventDefault();K_attSend(f)}}}
- stkInit();E("ci").placeholder=T.cph;E("cs").innerHTML=SEND;E("ca").innerHTML=AT_CLIP;E("ca").setAttribute("aria-label",AX("att"));E("cs").setAttribute("aria-label",T.ask);const th=room!=null;E("ib").hidden=th;E("th").hidden=!th;nav();if(th)openTh();else{K_pstop();inb()}};
+ if(!E("ib")){b.innerHTML='<div id="ib"></div><div id="th" hidden><div class="hd" id="thh"></div><div id="cm"></div><div class="bar"><button id="ca" type="button"></button><div class="cw"><input id="ci" maxlength="500" autocomplete="off"><button id="ce" type="button"></button></div><button id="cs"></button><button id="cvm" type="button"></button></div><input type="file" id="cf1" accept="image/*" hidden><input type="file" id="cf2" hidden><input type="file" id="cf3" accept="image/*" capture="environment" hidden></div>';E("cs").onclick=send;E("cvm").onclick=()=>{const id=room;if(id!=null&&window.KDC)window.KDC.record((b,d,w)=>K_voiceSend(id,b,d,w))};E("ci").onkeydown=e=>{if(e.key=="Enter")send()};E("ca").onclick=K_attMenu;swipeBack(E("th"),()=>[E("thh"),E("cm"),E("th").querySelector(".bar")],()=>{const b=E("thh").querySelector("button");if(b)b.click()},e=>!!e.target.closest("input,textarea,video,audio"));["cf1","cf2","cf3"].forEach(k=>E(k).onchange=e=>{const f=e.target.files[0];e.target.value="";K_attSend(f)});E("ci").onpaste=e=>{const f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0];if(f){e.preventDefault();K_attSend(f)}}}
+ stkInit();E("ci").placeholder=T.cph;E("cs").innerHTML=SEND;window.KDC&&window.KDC.recBtn(E("cvm"));E("ca").innerHTML=AT_CLIP;E("ca").setAttribute("aria-label",AX("att"));E("cs").setAttribute("aria-label",T.ask);const th=room!=null;E("ib").hidden=th;E("th").hidden=!th;nav();if(th)openTh();else{K_pstop();inb()}};
 const UNT={
  ru:{t:"Придумайте имя пользователя",h:"Минимум 6 символов: маленькие латинские буквы, цифры, точка или _. По нему вас будут находить другие.",ph:"например: dilshod2026",b:"Продолжить",c:"Выйти",k:"Это имя уже занято, выберите другое",s:"Минимум 6 символов",x:"Только латинские буквы, цифры, . и _"},
  uz:{t:"Foydalanuvchi nomini tanlang",h:"Kamida 6 belgi: kichik lotin harflari, raqamlar, nuqta yoki _. Boshqalar sizni shu nom bilan topadi.",ph:"masalan: dilshod2026",b:"Davom etish",c:"Chiqish",k:"Bu nom band, boshqasini tanlang",s:"Kamida 6 belgi",x:"Faqat lotin harflari, raqamlar, . va _"},
