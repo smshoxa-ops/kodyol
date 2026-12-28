@@ -113,7 +113,7 @@ service cloud.firestore {
             && !banned()
             && (chatId == 'general' || !blockedBy(chatId.split('_')[0] == request.auth.uid ? chatId.split('_')[1] : chatId.split('_')[0], request.auth.uid))
             && request.resource.data.r.diff(resource.data.get('r', {})).affectedKeys().hasOnly([request.auth.uid])
-            && request.resource.data.r.get(request.auth.uid, '❤️') in ['❤️','👍','🔥','😂','😮','😢'])
+            && request.resource.data.r.get(request.auth.uid, '❤️') in ['❤️','🍓','👍','💋','🔥','⚡','🤝','😂','😮','😢','🎉','👎','🥰','😡','🤔','👏','🙏','💯','😁','🤯','😎'])
           || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','ed'])
             && !banned()
             && (chatId == 'general' || !blockedBy(chatId.split('_')[0] == request.auth.uid ? chatId.split('_')[1] : chatId.split('_')[0], request.auth.uid))
@@ -453,6 +453,37 @@ service cloud.firestore {
     }
 
     // Жалобы: создаёт любой вошедший, читает и закрывает только владелец
+    // Проекты пользователей, отзывы и лайки
+    match /projects/{pid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['uid','title','desc','url','img','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 60
+        && request.resource.data.desc is string && request.resource.data.desc.size() > 0 && request.resource.data.desc.size() <= 500
+        && request.resource.data.url is string && request.resource.data.url.size() <= 200 && request.resource.data.url.matches('https://.*')
+        && request.resource.data.img is string && request.resource.data.img.size() <= 1000000
+        && request.resource.data.ts == request.time;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isOwner());
+
+      match /cm/{cid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && !banned()
+          && request.resource.data.keys().hasOnly(['uid','text','ts'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 300
+          && request.resource.data.ts == request.time;
+        allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isOwner()
+          || get(/databases/$(database)/documents/projects/$(pid)).data.uid == request.auth.uid);
+      }
+
+      match /likes/{u} {
+        allow read: if signedIn();
+        allow create: if signedIn() && u == request.auth.uid && request.resource.data.keys().hasOnly(['ts']);
+        allow delete: if signedIn() && u == request.auth.uid;
+      }
+    }
+
     match /reports/{id} {
       allow create: if signedIn() && request.resource.data.by == request.auth.uid
         && request.resource.data.keys().hasOnly(['chat','msg','by','txt','from','fn','ts','kind','tid','why'])
