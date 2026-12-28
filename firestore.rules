@@ -99,16 +99,34 @@ service cloud.firestore {
         allow read: if isMember(chatId);
         allow create: if isMember(chatId) && !banned()
           && (chatId == 'general' || !blockedBy(chatId.split('_')[0] == request.auth.uid ? chatId.split('_')[1] : chatId.split('_')[0], request.auth.uid))
-          && request.resource.data.keys().hasOnly(['uid','name','photo','text','ts','att'])
+          && request.resource.data.keys().hasOnly(['uid','name','photo','text','ts','att','re','fw'])
+          && (!('re' in request.resource.data) || (request.resource.data.re is map && request.resource.data.re.keys().hasOnly(['id','n','t'])))
+          && (!('fw' in request.resource.data) || (request.resource.data.fw is string && request.resource.data.fw.size() <= 30))
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
           && request.resource.data.ts == request.time
           && validAtt(request.resource.data);
-        // «удалить у себя»: можно только добавить свой uid в hid
-        allow update: if isMember(chatId) && chatId != 'general'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hid'])
-          && request.resource.data.hid.toSet().difference(resource.data.get('hid', []).toSet()).hasOnly([request.auth.uid]);
+        // реакция (только своя), правка своего текста или «удалить у себя»
+        allow update: if isMember(chatId) && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r'])
+            && !banned()
+            && (chatId == 'general' || !blockedBy(chatId.split('_')[0] == request.auth.uid ? chatId.split('_')[1] : chatId.split('_')[0], request.auth.uid))
+            && request.resource.data.r.diff(resource.data.get('r', {})).affectedKeys().hasOnly([request.auth.uid])
+            && request.resource.data.r.get(request.auth.uid, '❤️') in ['❤️','👍','🔥','😂','😮','😢'])
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','ed'])
+            && !banned()
+            && (chatId == 'general' || !blockedBy(chatId.split('_')[0] == request.auth.uid ? chatId.split('_')[1] : chatId.split('_')[0], request.auth.uid))
+            && resource.data.uid == request.auth.uid
+            && !('att' in resource.data)
+            && !resource.data.text.matches('§.*')
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+            && !request.resource.data.text.matches('§.*')
+            && request.resource.data.ed == true)
+          || (chatId != 'general'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hid'])
+            && request.resource.data.hid.toSet().difference(resource.data.get('hid', []).toSet()).hasOnly([request.auth.uid])));
         // владелец может удалять сообщения только в общем чате
         allow delete: if (isMember(chatId) && resource.data.uid == request.auth.uid) || (chatId == 'general' && isOwner());
       }
