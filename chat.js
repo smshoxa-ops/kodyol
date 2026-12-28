@@ -15,11 +15,49 @@ const s=el("style");s.textContent=`#cm:not(:empty)::before{content:"";position:f
 .kc-mn button,.kc-bar button{border:0;background:none;color:inherit;font:inherit;padding:12px 14px;cursor:pointer}.kc-mn button{display:block;width:100%;text-align:left}.kc-mn textarea{width:100%;box-sizing:border-box;min-height:100px;font:inherit;background:#0006;color:#fff;border:0;border-radius:10px;padding:10px}
 .kc-bar{position:fixed;left:8px;right:8px;z-index:999;background:#1d1426f2;color:#fff;border-radius:14px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;font-size:14px}.kc-bar span{padding:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;cursor:pointer}`;
 document.head.append(s);
-let ctx,reply=null,rbar,sbar,pbar;const sel=new Map(),rows=new Map();
+let pt=null,ctx,reply=null,rbar,sbar,pbar;const sel=new Map(),rows=new Map();
 const raw=d=>d.text.startsWith("§")?(d.text.startsWith("§stk|")?"🙂":"📞"):d.text;
 const bar=(pos)=>{const b=el("div","kc-bar");b.style.cssText=pos;document.body.append(b);return b};
 const btn=(x,f)=>{const b=el("button",0,x);b.type="button";b.onclick=f;return b};
-function sheet(items,extra){const o=el("div","kc-ov"),m=el("div","kc-mn");if(extra)m.append(extra);o.onclick=e=>{if(e.target==o)o.remove()};items.forEach(([t,f])=>m.append(btn(t,async()=>{o.remove();try{await f()}catch(e){alert(T().err)}})));o.append(m);document.body.append(o)}
+/* ===== Анимации как в Telegram ===== */
+const EASE="cubic-bezier(.23,1,.32,1)",calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const st=el("style");st.textContent=`#cm .m{animation:none!important}#cm .m{transition:transform .35s cubic-bezier(.34,1.56,.64,1),filter .15s!important}
+#cm .m.pend{animation:kcin .25s ${EASE}!important}@keyframes kcin{from{opacity:0;transform:translateY(24px) scale(.9)}}
+.kc-ov{animation:kcf .18s ease-out;transition:opacity .15s}.kc-ov.kc-out{opacity:0;pointer-events:none}.kc-ov.kc-out .kc-mn{transform:scale(.9);transition:transform .15s ease-in}
+.kc-ov.kc-at{display:block;background:#0003}.kc-at .kc-mn{position:fixed;width:230px;box-sizing:border-box;background:#1d1426e8;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 8px 30px #0008;animation:kcp .18s ${EASE}}
+@keyframes kcf{from{opacity:0}}.kc-bar{animation:kcb .22s ${EASE}}@keyframes kcb{from{opacity:0;transform:translateY(12px)}}`;
+document.head.append(st);
+const born=new Map();
+const rowsOf=m=>[...m.children].map(r=>{const b=r.dataset.mid?r:r.querySelector("[data-mid]");return b&&{r,id:b.dataset.mid,mine:b.classList.contains("u")}}).filter(Boolean);
+function snap(m,room){if(m.dataset.kr!==room)return null;return rowsOf(m).map(o=>({...o,box:o.r.getBoundingClientRect()}))}
+function play(old,m,room){m.dataset.kr=room;if(!old||calm())return;
+ const now=Date.now(),was=new Map(old.map(o=>[o.id,o])),cur=rowsOf(m),have=new Set(cur.map(o=>o.id));
+ for(let i=cur.length-1;i>=0&&!was.has(cur[i].id);i--)born.set(cur[i].id,now);
+ cur.forEach(o=>{const t=born.get(o.id),age=now-t;
+  if(t!=null&&age<300){o.r.style.transformOrigin=o.mine?"100% 100%":"0 100%";
+   o.r.animate([{opacity:0,transform:"translateY(30px) scale(.8)"},{opacity:1,transform:"none"}],{duration:300,easing:EASE}).currentTime=age;return}
+  born.delete(o.id);const p=was.get(o.id);if(!p)return;const dy=p.box.top-o.r.getBoundingClientRect().top;
+  if(Math.abs(dy)>1&&Math.abs(dy)<innerHeight)o.r.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:280,easing:EASE})});
+ old.filter(o=>!have.has(o.id)&&o.box.bottom>0&&o.box.top<innerHeight).slice(-8).forEach(o=>dust(o,m))}
+/* удалённое сообщение рассыпается на частицы слева направо */
+function dust(o,m){const g=o.r,box=o.box,base=m.getBoundingClientRect(),bub=g.dataset.mid?g:g.querySelector("[data-mid]"),ms=600;
+ m.style.position="relative";delete bub.dataset.mid;g.getAnimations().forEach(a=>a.cancel());
+ g.style.cssText+=`;position:absolute!important;left:${box.left-base.left}px;top:${box.top-base.top}px;width:${box.width}px;height:${box.height}px;margin:0!important;pointer-events:none`;
+ m.append(g);const r=bub.getBoundingClientRect(),W=innerWidth,H=innerHeight,k=Math.min(devicePixelRatio||1,2),cv=el("canvas");
+ cv.width=W*k;cv.height=H*k;cv.style.cssText=`position:fixed;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;z-index:9998`;document.body.append(cv);
+ const x=cv.getContext("2d");x.scale(k,k);const colors=["#a78bfa","#7c5cd6","#c4b5fd","#ffffff"],ps=[];
+ const n=Math.min(900,Math.round(r.width*r.height/14));
+ for(let i=0;i<n;i++){const px=Math.random()*r.width;ps.push({x:r.left+px,y:r.top+Math.random()*r.height,d:px/r.width*.5*ms,vx:10+Math.random()*60,vy:-60+Math.random()*80,s:1+Math.random()*1.8,c:colors[i%4]})}
+ g.animate([{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(0 0 0 100%)"}],{duration:ms*.5,fill:"forwards"});
+ let t0;const step=t=>{t0??=t;const e=t-t0;x.clearRect(0,0,W,H);
+  for(const p of ps){const a=(e-p.d)/ms;if(a<0||a>1)continue;x.globalAlpha=1-a;x.fillStyle=p.c;x.fillRect(p.x+p.vx*a,p.y+p.vy*a,p.s,p.s)}
+  if(e<ms*1.5)requestAnimationFrame(step);else{cv.remove();g.remove()}};requestAnimationFrame(step)}
+let at=null;
+function sheet(items,extra){const o=el("div","kc-ov"),m=el("div","kc-mn"),p=at;at=null;if(extra)m.append(extra);
+ const close=()=>{o.classList.add("kc-out");setTimeout(()=>o.remove(),150)};
+ o.onclick=e=>{if(e.target==o)close()};items.forEach(([t,f])=>m.append(btn(t,async()=>{close();try{await f()}catch(e){alert(T().err)}})));o.append(m);document.body.append(o);
+ if(p){o.classList.add("kc-at");const w=m.offsetWidth,h=m.offsetHeight,left=p.x+w+8>innerWidth,up=p.y+h+8>innerHeight;
+  const x=Math.max(8,left?p.x-w:p.x),y=Math.max(8,up?p.y-h:p.y);m.style.left=x+"px";m.style.top=y+"px";m.style.transformOrigin=`${p.x-x}px ${p.y-y}px`}}
 function setReply(m){rbar&&rbar.remove();rbar=null;reply=m;if(!m)return;const i=document.getElementById("ci");rbar=bar("bottom:"+(innerHeight-i.getBoundingClientRect().top+14)+"px");rbar.append(el("span",0,"↩ "+m.d.name+": "+raw(m.d)),btn("✕",()=>setReply(null)));i.focus()}
 const copy=l=>navigator.clipboard.writeText(l.map(m=>raw(m.d)).join("\n"));
 function forward(l){const c=ctx;sheet(c.targets().map(([id,name])=>[name,async()=>{for(const m of l){if(m.d.att||m.d.text.startsWith("§call"))continue;await addDoc(collection(db,"chats",id,"msgs"),{...c.who(),text:m.d.text,fw:String(m.d.fw||m.d.name).slice(0,30),ts:serverTimestamp()});if(id!="general")await setDoc(doc(db,"chats",id),{last:raw(m.d).slice(0,80),lu:c.me,ts:serverTimestamp()},{merge:true})}clearSel()}]))}
@@ -35,20 +73,20 @@ function toggle(m,b){sel.has(m.id)?sel.delete(m.id):sel.set(m.id,m);b.classList.
 function drawSel(){sbar&&sbar.remove();sbar=null;if(!sel.size)return;const l=()=>[...sel.values()];sbar=bar("top:8px");sbar.append(btn("✕",clearSel),el("span",0,T().n+sel.size),btn("⧉",async()=>{await copy(l());clearSel()}),btn("➦",()=>forward(l())),btn("🗑",()=>remove(l())))}
 function menu(m,b){const t=T(),mine=m.d.uid==ctx.me,plain=!m.d.att&&!m.d.text.startsWith("§");let p;try{p=JSON.parse(localStorage.getItem(pinKey(m.room)))}catch(e){}
  const a=[[t.rp,()=>setReply(m)],[t.cp,()=>copy([m])]];if(!m.d.att&&!m.d.text.startsWith("§call"))a.push([t.fw,()=>forward([m])]);a.push([p&&p.id==m.id?t.un:t.pin,()=>pin(m)]);if(mine&&plain)a.push([t.ed,()=>edit(m)]);a.push([t.del,()=>remove([m])],[t.sel,()=>toggle(m,b)]);
- if(!mine)a.push([t.rep,async()=>{await addDoc(collection(db,"reports"),{chat:m.room,msg:m.id,by:ctx.me,txt:m.d.text.slice(0,500),from:m.d.uid,fn:String(m.d.name||"").slice(0,30),ts:serverTimestamp()});alert(t.ok)}]);sheet(a)}
+ if(!mine)a.push([t.rep,async()=>{await addDoc(collection(db,"reports"),{chat:m.room,msg:m.id,by:ctx.me,txt:m.d.text.slice(0,500),from:m.d.uid,fn:String(m.d.name||"").slice(0,30),ts:serverTimestamp()});alert(t.ok)}]);at=pt;sheet(a)}
 function bind(b,id,d,c){
  if(!ctx||ctx.room!=c.room){ctx=c;clearSel();setReply(null);showPin()}ctx=c;
- const m={id,d,room:c.room};rows.set(id,b);if(sel.has(id)){sel.set(id,m);b.classList.add("kc-on")}
+ b.dataset.mid=id;const m={id,d,room:c.room};rows.set(id,b);if(sel.has(id)){sel.set(id,m);b.classList.add("kc-on")}
  if(d.ed)b.append(el("small","kc-f",T().edited));
  if(d.re){const q=el("span","kc-q",d.re.n+": "+d.re.t);q.onclick=e=>{e.stopPropagation();jump(d.re.id)};b.prepend(q)}
  if(d.fw)b.prepend(el("span","kc-f",T().from+d.fw));
  let x=0,y=0,dx=0,timer,held=false,down=false;
  const end=()=>{clearTimeout(timer);down=false;b.style.transform="";if(dx<-60){held=true;vib();setReply(m)}dx=0};
- b.addEventListener("pointerdown",e=>{x=e.clientX;y=e.clientY;held=false;down=true;timer=setTimeout(()=>{held=true;down=false;vib();sel.size?toggle(m,b):menu(m,b)},450)});
+ b.addEventListener("pointerdown",e=>{x=e.clientX;y=e.clientY;pt={x,y};held=false;down=true;timer=setTimeout(()=>{held=true;down=false;vib();sel.size?toggle(m,b):menu(m,b)},450)});
  b.addEventListener("pointermove",e=>{if(!down)return;const mx=e.clientX-x,my=e.clientY-y;if(Math.hypot(mx,my)>10)clearTimeout(timer);if(mx<-10&&Math.abs(mx)>Math.abs(my)){dx=Math.max(mx,-90);b.style.transform=`translateX(${dx}px)`}});
  b.addEventListener("pointerup",end);b.addEventListener("pointercancel",()=>{dx=0;end()});
- b.addEventListener("contextmenu",e=>{e.preventDefault();if(!held){clearTimeout(timer);down=false;held=true;menu(m,b)}});
+ b.addEventListener("contextmenu",e=>{e.preventDefault();pt={x:e.clientX,y:e.clientY};if(!held){clearTimeout(timer);down=false;held=true;menu(m,b)}});
  b.addEventListener("click",e=>{if(held||sel.size){e.preventDefault();e.stopPropagation();if(!held)toggle(m,b);held=false}},true)}
 const prev=window.show;window.show=v=>{prev(v);if(v!="chat")leave()};
 function leave(){clearSel();setReply(null);pbar&&pbar.remove();pbar=null;ctx=null}
-window.KDC={bind,leave,take(){const m=reply;if(!m)return{};setReply(null);return{re:{id:m.id,n:String(m.d.name||"").slice(0,30),t:raw(m.d).slice(0,80)}}}};
+window.KDC={bind,leave,snap,play,take(){const m=reply;if(!m)return{};setReply(null);return{re:{id:m.id,n:String(m.d.name||"").slice(0,30),t:raw(m.d).slice(0,80)}}}};
