@@ -2605,7 +2605,7 @@ function inb(){const b=E("ib");if(!b)return;const L=kdl();let top=b.querySelecto
  kdiF()}
 function kdPre(){try{const ids=["general"].concat(inbox.slice().sort((a,c)=>tms(c)-tms(a)).slice(0,3).map(c=>c.id));ids.forEach(r=>{if(PF.has(r)||TC[r])return;PF.add(r);getDocs(query(collection(db,"chats",r,"msgs"),orderBy("ts","desc"),limit(30))).then(q=>{if(!TC[r])TC[r]=q}).catch(()=>{})})}catch(e){}}
 function openTh(){un&&un();const h=E("thh");h.innerHTML="";h.onclick=null;h.style.cursor="";E("th").classList.toggle("dm",room!="general");
- const bk=mk("button","kdh-bk");bk.type="button";bk.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';bk.setAttribute("aria-label","back");bk.onclick=()=>{un&&un();room=null;window.R.chat()};h.append(bk);
+ const bk=mk("button","kdh-bk");bk.type="button";bk.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';bk.setAttribute("aria-label","back");bk.onclick=()=>{un&&un();room=null;window.KDC&&window.KDC.leave();window.R.chat()};h.append(bk);
  const nmw=t=>{const p=String(t||"").trim().split(/[\s._]+/).filter(Boolean),w=mk("div","kdh-n");if(p.length>1)w.append(mk("span","kn1",p[0]),mk("span","kn2",p.slice(1).join(" ")));else w.append(mk("span","kn1",p[0]||"?"));return w};
  const pill=(k,lb,f)=>{const x=mk("button","kdh-pill");x.type="button";x.innerHTML=ico(k);x.setAttribute("aria-label",lb);x.onclick=e=>{e.stopPropagation();f()};return x};
  if(room=="general"){const gi=mk("div","kdh-g");gi.innerHTML=ico("globe");h.append(gi,nmw(T.cgen))}
@@ -2615,15 +2615,14 @@ function openTh(){un&&un();const h=E("thh");h.innerHTML="";h.onclick=null;h.styl
  const mr=()=>{if(room&&room!="general"&&inbox.some(z=>z.id==room))setDoc(doc(db,"chats",room),{rd:{[me.uid]:serverTimestamp()}},{merge:true}).catch(()=>{})};
  const m=E("cm");m.innerHTML="";
  const rend=s=>{m.innerHTML="";let pv=0,lastD=null,pi=null;
-  s.docs.slice().reverse().forEach(x=>{const d=x.data({serverTimestamps:"estimate"}),mine=d.uid==me.uid;if((d.hid||[]).includes(me.uid)||tms(d)<=dl()||(!mine&&KD_BL(d.uid)))return;const b=mk("div","m "+(mine?"u":"bt"));const tt=tms(d);if(!pv||tt-pv>900000){m.append(mk("div","tsp",tf(d)));pi=null}pv=tt;lastD=d;b.onclick=()=>b.classList.toggle("sel");
+  s.docs.slice().reverse().forEach(x=>{const d=x.data({serverTimestamps:"estimate"}),mine=d.uid==me.uid;if((d.hid||[]).includes(me.uid)||tms(d)<=dl()||(!mine&&KD_BL(d.uid)))return;const b=mk("div","m "+(mine?"u":"bt"));const tt=tms(d);if(!pv||tt-pv>900000){m.append(mk("div","tsp",tf(d)));pi=null}pv=tt;lastD=d;
    if(!mine&&room=="general"){const ow=isV(d.uid),nb=mk("b",null,d.name+(ow?" ":"\n"));if(ow){nb.append(VB(14));nb.append(document.createTextNode("\n"))}nb.style.cursor="pointer";nb.onclick=()=>openU(d.uid);b.append(nb)};if(d.text.startsWith("§call|")){const q=d.text.split("|");b.append(K_callCard(q[1],+q[2]||0,mine,tf(d),q[3]=="1"))}else if(d.text.startsWith("§stk|")&&SLM[d.text.slice(5)]){b.classList.add("stk");b.append(slimeEl(d.text.slice(5)))}else if(d.att&&d.att.fid){b.classList.add("att");if(d.att.k=="img")b.classList.add("ai");b.append(K_attCard(d,mine,tf(d),room))}else{b.classList.add("tx");b.append(document.createTextNode(d.text+"\u2003"))}b.append(mk("span","lb",tf(d)));
-   if(!mine){const f=mk("button","chip");f.innerHTML=ico("flag");f.style.cssText="font-size:11px;padding:2px 8px";f.onclick=()=>{addDoc(collection(db,"reports"),{chat:room,msg:x.id,by:me.uid,txt:String(d.text).slice(0,500),from:d.uid,fn:String(d.name||"").slice(0,30),ts:serverTimestamp()});f.textContent="✓";f.disabled=true};b.append(f)}
-   if(room!="general"){const z=mk("button","chip");z.innerHTML=ico("trash");z.style.cssText="font-size:11px;padding:2px 8px;margin-left:6px";z.onclick=()=>updateDoc(doc(db,"chats",room,"msgs",x.id),{hid:arrayUnion(me.uid)}).catch(e=>alert(e.message));b.append(z)}
+   window.KDC&&window.KDC.bind(b,x.id,d,{room,me:me.uid,who:()=>({uid:me.uid,name:MY.name||MY.username||me.displayName||"User",photo:MY.photo||""}),targets:()=>[["general",T.cgen],...inbox.filter(c=>c.id.includes("_")).map(c=>[c.id,nm(UM[c.id.split("_").find(u=>u!=me.uid)])])]});
    if(mine){m.append(b);pi=null}else{const w=mk("div","mr"),a=av(UM[d.uid]||{name:d.name,photo:d.photo},36);a.style.cursor="pointer";a.onclick=()=>openU(d.uid);if(pi&&pi.uid==d.uid)pi.a.style.visibility="hidden";pi={uid:d.uid,a};w.append(a,b);m.append(w)}});seenEl=null;if(lastD&&lastD.uid==me.uid&&room!="general"){seenEl=mk("div","seen");m.append(seenEl);lastMine={t:tms(lastD)};paintSeen()}window.scrollTo(0,document.body.scrollHeight);if(!s.metadata.hasPendingWrites)mr()};
  const c0=TC[room],rk=room;if(c0)rend(c0);else m.innerHTML='<div class="kdm"><i class="kdsp"></i></div>';
  un=onSnapshot(query(collection(db,"chats",rk,"msgs"),orderBy("ts","desc"),limit(100)),s=>{TC[rk]=s;const ks=Object.keys(TC);if(ks.length>10)delete TC[ks[0]];if(room==rk)rend(s)},e=>{if(!c0)m.textContent=e.code})}
 async function send(){const i=E("ci"),t=i.value.trim();if(!t||!me||Date.now()-lt<1000)return;lt=Date.now();i.value="";const id=room;
- try{const mref=await addDoc(collection(db,"chats",id,"msgs"),{uid:me.uid,name:MY.name||MY.username||me.displayName||"User",photo:MY.photo||"",text:t.slice(0,500),ts:serverTimestamp()});
+ try{const mref=await addDoc(collection(db,"chats",id,"msgs"),{uid:me.uid,name:MY.name||MY.username||me.displayName||"User",photo:MY.photo||"",text:t.slice(0,500),...(window.KDC&&window.KDC.take()),ts:serverTimestamp()});
   if(id!="general"&&PUSH_URL)fetch(PUSH_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({chatId:id,msgId:mref.id}),keepalive:true}).catch(()=>{});
   if(id!="general")await setDoc(doc(db,"chats",id),{members:id.split("_"),last:t.slice(0,80),lu:me.uid,ts:serverTimestamp()},{merge:true})}catch(e){alert(e.message)}}
 /* ===== FION slime stickers ===== */
@@ -5822,4 +5821,5 @@ if(document.readyState==="complete")setTimeout(start,400);else window.addEventLi
 }catch(e){}})();
 </script>
 <script type="module" src="projects.js"></script>
+<script type="module" src="chat.js"></script>
 </body></html>
