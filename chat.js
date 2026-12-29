@@ -1,5 +1,5 @@
 import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,collection,doc,addDoc,setDoc,deleteDoc,updateDoc,arrayUnion,deleteField,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,doc,addDoc,setDoc,deleteDoc,updateDoc,arrayUnion,deleteField,serverTimestamp,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(getApp()),OWNER="bzZme2xA34ciRWWo7xxwsY98IF63";
 const L={ru:{rp:"Ответить",cp:"Копировать",fw:"Переслать",pin:"Закрепить",un:"Открепить",ed:"Изменить",del:"Удалить",sel:"Выбрать",rep:"Пожаловаться",me:"Удалить у меня",all:"Удалить у всех",no:"Отмена",save:"Сохранить",from:"Переслано от ",edited:"изменено",ok:"Готово",err:"Не получилось",n:"Выбрано "},
 uz:{rp:"Javob berish",cp:"Nusxa olish",fw:"Uzatish",pin:"Qadash",un:"Qadashni bekor qilish",ed:"Tahrirlash",del:"O‘chirish",sel:"Tanlash",rep:"Shikoyat",me:"Menda o‘chirish",all:"Hammada o‘chirish",no:"Bekor qilish",save:"Saqlash",from:"Uzatilgan: ",edited:"tahrirlangan",ok:"Tayyor",err:"Bo‘lmadi",n:"Tanlandi: "},
@@ -133,7 +133,7 @@ function bind(b,id,d,c){
   if(moved||b.classList.contains("att")||e.target.closest("button,a,b,input,.kc-q"))return;
   const tray=document.getElementById("stp");if(tray&&tray.classList.contains("on"))return;pt={x:e.clientX,y:e.clientY};menu(m,b)},true)}
 const prev=window.show;window.show=v=>{prev(v);if(v!="chat")leave()};
-function leave(){if(rec)rec.stop(false);if(pl){pl.a.pause();pl=null}down.classList.remove("on");clearSel();setReply(null);pbar&&pbar.remove();pbar=null;ctx=null}
+function leave(){if(rec)rec.stop(false);unwatch();if(pl){pl.a.pause();pl=null}down.classList.remove("on");clearSel();setReply(null);pbar&&pbar.remove();pbar=null;ctx=null}
 /* ===== Голосовые сообщения ===== */
 const VI={mic:"M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3",play:"M8 5v14l11-7z",pause:"M8 5v14M16 5v14",send:"M4 12l17-8-6 17-3-7z",trash:"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"};
 const vsvg=(n,fill)=>`<svg viewBox="0 0 24 24" fill="${fill?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${VI[n]}"/></svg>`;
@@ -168,11 +168,11 @@ async function record(send){if(rec||asking)return;const bar=document.querySelect
  mid.append(el("i"),cv,time);o.append(mk_("del","trash",()=>stopRec(false)),mid,pause,mk_("go","send",()=>stopRec(true)));
  const r=bar.getBoundingClientRect();o.style.cssText=`left:${r.left}px;width:${r.width}px;bottom:${innerHeight-r.bottom}px;min-height:${r.height}px`;document.body.append(o);
  mr.ondataavailable=e=>{if(e.data.size){chunks.push(e.data);size+=e.data.size}if(size>620000)stopRec(true)};
- let total=0;mr.onstop=()=>{o.remove();stream.getTracks().forEach(t=>t.stop());ac.close();const dur=total||done;if(!ok||dur<.7)return;
+ let total=0;mr.onstop=()=>{stopAct();o.remove();stream.getTracks().forEach(t=>t.stop());ac.close();const dur=total||done;if(!ok||dur<.7)return;
   const max=Math.max(.02,...levels),wave=Array.from({length:40},(_,i)=>{const part=levels.slice(Math.floor(i*levels.length/40),Math.floor((i+1)*levels.length/40)+1);return Math.round(Math.max(0,...part)/max*35).toString(36)}).join("");
   send(new Blob(chunks,{type:(mr.mimeType||mime).split(";")[0]}),Math.max(1,Math.round(dur)),wave)};
  const timer=setInterval(()=>{if(!bar.getClientRects().length){stopRec(false);return}const s=secs();time.textContent=mmss(s)+","+Math.floor(s*10%10);
-  if(mr.state!="recording")return;total=s;an.getByteTimeDomainData(buf);let q=0;buf.forEach(v=>q+=((v-128)/128)**2);levels.push(Math.sqrt(q/buf.length));
+  if(mr.state!="recording"){stopAct();return}act("v");total=s;an.getByteTimeDomainData(buf);let q=0;buf.forEach(v=>q+=((v-128)/128)**2);levels.push(Math.sqrt(q/buf.length));
   const w=cv.width=cv.clientWidth,h=cv.height=28,x=cv.getContext("2d");x.fillStyle="#a78bfa";for(let i=levels.length-1,px=w-3;i>=0&&px>=0;i--,px-=5){const bh=Math.max(3,Math.min(h,levels[i]*140));x.fillRect(px,(h-bh)/2,3,bh)}
   if(s>=180)stopRec(true)},70);
  rec={stop:stopRec};mr.start(500)}
@@ -193,7 +193,7 @@ function voiceCard(a,tm,load){const m=/^voice-(\d+)-([0-9a-z]+)\./.exec(a.n||"")
  w.onclick=e=>{if(!pl||pl.id!=a.fid)return toggleVoice(a.fid,load);const r=w.getBoundingClientRect();toggleVoice(a.fid,load,Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)))};
  const sp=btn("1×",e=>{rate=rate==1?1.5:rate==1.5?2:1;if(pl)pl.a.playbackRate=rate;paintAll()});
  sm.append(el("span"),sp,el("span2",0,tm));bd.append(w,sm);c.append(play,bd);paint(c);return c}
-window.KDC={record,recBtn,voiceCard,bind,leave,snap,play,take(){const m=reply;if(!m)return{};setReply(null);return{re:{id:m.id,n:String(m.d.name||"").slice(0,30),t:raw(m.d).slice(0,80)}}}};
+window.KDC={record,recBtn,voiceCard,bind,leave,snap,play,watch,sending,take(){stopAct();const m=reply;if(!m)return{};setReply(null);return{re:{id:m.id,n:String(m.d.name||"").slice(0,30),t:raw(m.d).slice(0,80)}}}};
 
 /* ===== Свайп вправо по всей строке сообщения = ответить ===== */
 const sw=el("style");sw.textContent=`html body #c-chat #th #cm{touch-action:pan-y}#cm>.kc-drag,#cm .m.kc-drag{transition:none!important}
@@ -238,3 +238,43 @@ document.addEventListener("pointermove",e=>{if(e.pointerType=="mouse"&&g)e.butto
 document.addEventListener("pointerup",e=>{if(e.pointerType=="mouse")gEnd(false)});
 /* после свайпа клик не должен открывать меню или фото */
 document.addEventListener("click",e=>{if(Date.now()<eat&&e.target.closest("#cm")){e.preventDefault();e.stopPropagation()}},true);
+
+/* ===== «печатает…» и «записывает голосовое…» как в Telegram ===== */
+const TW={ru:{t:"печатает",v:"записывает голосовое",s:"отправляет голосовое",tt:"печатают",n:n=>n+" чел. "},
+uz:{t:"yozmoqda",v:"ovozli xabar yozmoqda",s:"ovozli xabar yubormoqda",tt:"yozishmoqda",n:n=>n+" kishi "},
+en:{t:"typing",v:"recording voice",s:"sending voice",tt:"are typing",n:n=>n+" people "}};
+const tw=()=>TW[document.documentElement.lang]||TW.uz;
+const ty=el("style");ty.textContent=`.kc-tp{display:flex;align-items:center;gap:5px;min-width:0;font:600 12px/1.3 Poppins,system-ui,sans-serif;color:#d8b4fe;animation:kcf .2s}.kc-tp span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#thh.kc-typing #pst{display:none!important}
+#thh.kc-typing .kdh-mid>.kdh-n{display:flex!important;flex-direction:row!important;flex-wrap:wrap;column-gap:5px;line-height:1.25}#thh .kdh-mid>.kdh-n>.kc-tp{flex-basis:100%}
+.kc-tp i{display:flex;align-items:center;gap:2px;flex:none;height:12px}.kc-tp i b{width:4px;height:4px;border-radius:50%;background:currentColor;animation:kcd 1.2s infinite ease-in-out}.kc-tp i b:nth-child(2){animation-delay:.15s}.kc-tp i b:nth-child(3){animation-delay:.3s}
+.kc-tp.v i b{width:3px;height:12px;border-radius:2px;animation:kcw .9s infinite ease-in-out}.kc-tp.v i b:nth-child(2){animation-delay:.15s}.kc-tp.v i b:nth-child(3){animation-delay:.3s}
+@keyframes kcd{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}@keyframes kcw{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}`;
+document.head.append(ty);
+let W=null; /* открытый чат: {room,me,name,un,list,timer,sig} */
+let mine=null,idle=0; /* мой статус: {ref,a,at} */
+const tref=(room,uid)=>doc(db,"chats",room,"typing",uid);
+const put=(ref,a,name)=>setDoc(ref,{a,n:name,ts:serverTimestamp()}).catch(()=>{});
+function stopAct(){clearTimeout(idle);if(!mine)return;deleteDoc(mine.ref).catch(()=>{});mine=null}
+/* не чаще раза в 3,5 с, чтобы не тратить лимит записей Firebase */
+function act(a){if(!W)return;const now=Date.now();if(mine&&mine.a==a&&now-mine.at<3500)return;mine={ref:tref(W.room,W.me),a,at:now};put(mine.ref,a,W.name)}
+function sending(room){if(!W||W.room!=room)return()=>{};const ref=tref(room,W.me),name=W.name,go=()=>put(ref,"s",name),t=setInterval(go,3500);go();return()=>{clearInterval(t);deleteDoc(ref).catch(()=>{})}}
+document.addEventListener("input",e=>{if(e.target.id!="ci")return;if(!e.target.value.trim())return stopAct();act("t");clearTimeout(idle);idle=setTimeout(stopAct,5000)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!rec)stopAct()});
+function unwatch(){stopAct();if(!W)return;W.un&&W.un();clearInterval(W.timer);W.list=[];paintTyping();W=null}
+function watch(room,me,name){unwatch();const w=W={room,me,name:String(name||"User").slice(0,30),list:[],sig:""};
+ w.un=onSnapshot(collection(db,"chats",room,"typing"),s=>{const now=Date.now()+(window.KD_off?window.KD_off():0),old=new Map(w.list.map(x=>[x.id,x]));
+  w.list=s.docs.filter(d=>d.id!=me).map(d=>{const x=d.data({serverTimestamps:"estimate"}),ts=x.ts&&x.ts.toMillis?x.ts.toMillis():0;const p=old.get(d.id);
+   /* статус живёт 7 с после последнего сигнала: не зависнет, если человек закрыл приложение */
+   return{id:d.id,a:x.a,n:x.n,ts,until:p&&p.ts==ts?p.until:Date.now()+Math.min(7000,ts+7000-now)}});paintTyping()},()=>{});
+ w.timer=setInterval(paintTyping,1000)}
+function paintTyping(){const h=document.getElementById("thh");if(!h||!W)return;
+ const l=W.list.filter(x=>x.until>Date.now()&&tw()[x.a]),t=tw(),group=W.room=="general";let text="",voice=false;
+ if(l.length){const x=l.find(y=>y.a!="t")||l[0];voice=x.a!="t";
+  text=!group?t[x.a]:l.length>1&&!voice?t.n(l.length)+t.tt:x.n+" "+t[x.a]}
+ let e=h.querySelector(".kc-tp");const sig=text+voice;
+ h.classList.toggle("kc-typing",!!text);
+ if(!text){e&&e.remove();return}
+ if(e&&e.dataset.sig==sig)return;e&&e.remove();
+ const box=h.querySelector(".kdh-w")||h.querySelector(".kdh-n");if(!box)return;
+ e=el("div","kc-tp"+(voice?" v":""));e.dataset.sig=sig;const i=el("i");i.append(el("b"),el("b"),el("b"));e.append(i,el("span",0,text));box.append(e)}

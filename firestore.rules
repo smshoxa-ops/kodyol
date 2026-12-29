@@ -131,6 +131,18 @@ service cloud.firestore {
         allow delete: if (isMember(chatId) && resource.data.uid == request.auth.uid) || (chatId == 'general' && isOwner());
       }
 
+      // «печатает…» / «записывает голосовое…»: каждый пишет только свой статус
+      match /typing/{uid} {
+        allow read: if isMember(chatId);
+        allow create, update: if isMember(chatId) && uid == request.auth.uid
+          && (chatId == 'general' || !blockedBy(chatId.split('_')[0] == request.auth.uid ? chatId.split('_')[1] : chatId.split('_')[0], request.auth.uid))
+          && request.resource.data.keys().hasOnly(['a','n','ts'])
+          && request.resource.data.a in ['t','v','s']
+          && request.resource.data.n is string && request.resource.data.n.size() <= 30
+          && request.resource.data.ts == request.time;
+        allow delete: if signedIn() && uid == request.auth.uid;
+      }
+
       // Содержимое вложений (до ~680 КБ): читают участники чата, создаёт автор, менять нельзя
       match /files/{fid} {
         allow read: if isMember(chatId);
