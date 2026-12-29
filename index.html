@@ -2744,7 +2744,7 @@ function inb(){const b=E("ib");if(!b)return;const L=kdl();let top=b.querySelecto
  const ls=E("kdil");ls.innerHTML="";
  const gi=mk("div","av");gi.innerHTML=ico("globe");gi.style.cssText="width:52px;height:52px;font-size:24px;background:linear-gradient(135deg,#9a4cf5,#4a1599);color:#fff";
  ls.append(kdRow(gi,T.cgen,null,T.cnote,"",false,()=>{room="general";window.R.chat()}));
- inbox.filter(c=>!KD_BL(c.members.find(x=>x!=me.uid))&&!(c.del&&c.del[me.uid]&&c.del[me.uid].toMillis&&c.del[me.uid].toMillis()>=tms(c))).sort((a,c)=>tms(c)-tms(a)).forEach(c=>{const o=c.members.find(x=>x!=me.uid),rt=c.rd&&c.rd[me.uid]&&c.rd[me.uid].toMillis?c.rd[me.uid].toMillis():0,unr=!!(c.lu&&c.lu!=me.uid&&tms(c)>rt),u=UM[o]||{},r=kdRow(av(u,52),nm(u),u,c.last||"",kdTm(c),unr,()=>{room=c.id;window.R.chat()});K_pdot(r,o);ls.append(r)});
+ inbox.filter(c=>!KD_BL(c.members.find(x=>x!=me.uid))&&!(c.del&&c.del[me.uid]&&c.del[me.uid].toMillis&&c.del[me.uid].toMillis()>=tms(c))).sort((a,c)=>tms(c)-tms(a)).forEach(c=>{const o=c.members.find(x=>x!=me.uid),rt=Math.max(c.rd&&c.rd[me.uid]&&c.rd[me.uid].toMillis?c.rd[me.uid].toMillis():0,+localStorage.getItem("kd_rd_"+me.uid+c.id)||0),unr=!!(c.lu&&c.lu!=me.uid&&tms(c)>rt),u=UM[o]||{},r=kdRow(av(u,52),nm(u),u,c.last||"",kdTm(c),unr,()=>{room=c.id;window.R.chat()});K_pdot(r,o);ls.append(r)});
  kdiF()}
 function kdPre(){try{const ids=["general"].concat(inbox.slice().sort((a,c)=>tms(c)-tms(a)).slice(0,3).map(c=>c.id));ids.forEach(r=>{if(PF.has(r)||TC[r])return;PF.add(r);getDocs(query(collection(db,"chats",r,"msgs"),orderBy("ts","desc"),limit(30))).then(q=>{if(!TC[r])TC[r]=q}).catch(()=>{})})}catch(e){}}
 function openTh(){un&&un();const h=E("thh");h.innerHTML="";h.onclick=null;h.style.cursor="";E("th").classList.toggle("dm",room!="general");
@@ -2755,7 +2755,7 @@ function openTh(){un&&un();const h=E("thh");h.innerHTML="";h.onclick=null;h.styl
  else{const o=room.split("_").find(x=>x!=me.uid);const ab=mk("div","kdh-a");ab.style.cssText="position:relative;display:flex;flex:none";ab.append(av(UM[o],44));const dot=mk("i");dot.id="pdot";dot.style.cssText="position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#c58bff;border:2px solid var(--bg);display:none";ab.append(dot);const wr=mk("div","kdh-w");const ps=mk("small",null,"");ps.id="pst";wr.append(nmw(nm(UM[o])),ps);const mid=mk("div","kdh-mid");mid.append(ab,wr);h.append(mid);K_pwatch(o);h.style.cursor="pointer";h.onclick=e=>{if(!e.target.closest("button"))openU(o)};
   const act=mk("div","kdh-act");act.append(pill("phone",K_Cx("call"),()=>K_startCall(o)),pill("vcam",K_Cx("v"),()=>K_startCall(o,true)),pill("more","more",()=>kpUserMenu(o,UM[o])));h.append(act)}
  const dl=()=>{const c=inbox.find(z=>z.id==room);return c&&c.del&&c.del[me.uid]&&c.del[me.uid].toMillis?c.del[me.uid].toMillis():0};
- const mr=()=>{if(room&&room!="general"&&inbox.some(z=>z.id==room))setDoc(doc(db,"chats",room),{rd:{[me.uid]:serverTimestamp()}},{merge:true}).catch(()=>{})};
+ const mr=()=>{if(room&&room!="general"&&inbox.some(z=>z.id==room))if(localStorage.getItem("kd_rdoff_"+me.uid)=="1")localStorage.setItem("kd_rd_"+me.uid+room,Date.now());else setDoc(doc(db,"chats",room),{rd:{[me.uid]:serverTimestamp()}},{merge:true}).catch(()=>{})};
  window.KDC&&window.KDC.watch(room,me.uid,MY.name||MY.username||me.displayName);
  const m=E("cm");m.innerHTML="";delete m.dataset.kr;kdPin=true;kdWatch();
  const rend=s=>{const sn=window.KDC&&window.KDC.snap(m,room),stick=kdPin||m.dataset.kr!==room,top0=m.scrollTop;m.innerHTML="";let pv=0,lastD=null,pi=null;
@@ -3999,7 +3999,7 @@ const K_ponl=u=>{const t=K_PM[u];return !!t&&Date.now()+K_poff-t<100000};
 function K_pmark(){document.querySelectorAll(".pd").forEach(e=>{e.style.display=K_ponl(e.dataset.u)?"block":"none"});if(typeof stOnSync=="function")stOnSync()}
 function K_pdot(r,o){const a=r.firstChild;if(!a)return;const w=mk("div");w.style.cssText="position:relative;display:flex;flex:none";r.insertBefore(w,a);w.append(a);const d=mk("i","pd");d.dataset.u=o;d.style.cssText="position:absolute;right:0;bottom:0;width:15px;height:15px;border-radius:50%;background:#9a2fd8;border:3px solid var(--bg);z-index:2;display:"+(K_ponl(o)?"block":"none");w.append(d)}
 function K_pinit(u){K_pstopSelf();
- const w=()=>{if(document.visibilityState=="visible")setDoc(doc(db,"presence",u.uid),{t:serverTimestamp()}).catch(()=>{})};
+ const w=()=>{if(document.visibilityState=="visible"&&localStorage.getItem("kd_on_"+u.uid)!="0")setDoc(doc(db,"presence",u.uid),{t:serverTimestamp()}).catch(()=>{})};
  w();K_pw=setInterval(w,45000);K_pv=w;document.addEventListener("visibilitychange",K_pv);
  K_pown=onSnapshot(doc(db,"presence",u.uid),d=>{if(d.metadata.hasPendingWrites)return;const x=d.data();if(x&&x.t&&x.t.toMillis)K_poff=x.t.toMillis()-Date.now()},()=>{});
  K_pl=onSnapshot(query(collection(db,"presence"),where("t",">",new Date(Date.now()-600000))),s=>{s.docs.forEach(d=>{const x=d.data();if(x.t&&x.t.toMillis)K_PM[d.id]=x.t.toMillis()});K_pmark()},()=>{});
@@ -4306,7 +4306,7 @@ async function kpWipe(u){const uid=u.uid,uname=MY&&MY.username;
   for(const c of cs.docs){await run(()=>delAll(query(collection(db,"chats",c.id,"msgs"),where("uid","==",uid))));await run(()=>delAll(query(collection(db,"chats",c.id,"files"),where("uid","==",uid))));await run(()=>deleteDoc(c.ref))}});
  await run(()=>delAll(query(collection(db,"chats","general","msgs"),where("uid","==",uid))));
  await run(()=>delAll(query(collection(db,"chats","general","files"),where("uid","==",uid))));
- await run(()=>deleteDoc(doc(db,"presence",uid)));await run(()=>deleteDoc(doc(db,"fcm",uid)));await run(()=>deleteDoc(doc(db,"progress",uid)));
+ await run(()=>deleteDoc(doc(db,"presence",uid)));await run(()=>deleteDoc(doc(db,"fcm",uid)));await run(()=>deleteDoc(doc(db,"progress",uid)));await run(()=>deleteDoc(doc(db,"privacy",uid)));
  if(uname)await run(()=>deleteDoc(doc(db,"usernames",uname)));
  await deleteDoc(doc(db,"users",uid))}
 function kpDelete(){const u=auth.currentUser;if(!me||!u)return;const pw=(u.providerData||[]).some(p=>p.providerId=="password");
@@ -4324,6 +4324,7 @@ function kpDelete(){const u=auth.currentUser;if(!me||!u)return;const pw=(u.provi
   try{await kpWipe(u);try{for(const d of (await getDocs(query(collection(db,"projects"),where("uid","==",u.uid)))).docs)await deleteDoc(d.ref)}catch(e){}await deleteUser(u)}catch(e){go.disabled=cn.disabled=false;go.textContent=KPX("delGo");er.textContent=KPX("delRe");return}
   try{localStorage.removeItem("kd_duo");localStorage.removeItem("kySH_"+u.uid)}catch(e){}
   o.remove();toast(KPX("delDone"),1);signOut(auth).catch(()=>{});window.show("home")}}
+window.KDSET={del:kpDelete,blocked:kpBlockedList};
 const _shKP=window.show;window.show=function(v){_shKP(v);if(v=="set")kpSetPaint()};
 
 </script>
@@ -5990,6 +5991,7 @@ if(document.readyState==="complete")setTimeout(start,400);else window.addEventLi
 </script>
 <script type="module" src="projects.js"></script>
 <script type="module" src="chat.js"></script>
+<script type="module" src="settings.js"></script>
 <style id="kd-composer">
 /* экран чата: колонка высотой ровно в видимую область, прокручивается только список сообщений */
 html:has(#v-chat:not([hidden]) #th:not([hidden])),html:has(#v-chat:not([hidden]) #th:not([hidden])) body{overflow:hidden;overscroll-behavior:none}

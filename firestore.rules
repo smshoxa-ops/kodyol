@@ -10,6 +10,20 @@ service cloud.firestore {
     function isOwner() { return signedIn() && request.auth.uid == "bzZme2xA34ciRWWo7xxwsY98IF63"; }
     // Блокировка: документ blocks/{кто_кого}. true, если `blocker` заблокировал `target`
     function blockedBy(blocker, target) { return exists(/databases/$(database)/documents/blocks/$(blocker + '_' + target)); }
+    function canDm(o) {
+      let p = /databases/$(database)/documents/privacy/$(o);
+      return !exists(p) || get(p).data.get('dm', 'all') == 'all'
+        || (get(p).data.get('dm', 'all') == 'follow' && exists(/databases/$(database)/documents/follows/$(o + '_' + request.auth.uid)));
+    }
+    function canDmChat(c) {
+      return c == 'general' || canDm(c.split('_')[0] == request.auth.uid ? c.split('_')[1] : c.split('_')[0]);
+    }
+    match /privacy/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['online', 'read', 'dm']);
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
     function banned() { return exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }
     // Вложение в сообщении (фото или файл): только метаданные и маленькое превью
     function validAtt(d) {
@@ -97,7 +111,7 @@ service cloud.firestore {
 
       match /msgs/{msgId} {
         allow read: if isMember(chatId);
-        allow create: if isMember(chatId) && !banned()
+        allow create: if isMember(chatId) && !banned() && canDmChat(chatId)
           && (chatId == 'general' || !blockedBy(chatId.split('_')[0] == request.auth.uid ? chatId.split('_')[1] : chatId.split('_')[0], request.auth.uid))
           && request.resource.data.keys().hasOnly(['uid','name','photo','text','ts','att','re','fw'])
           && (!('re' in request.resource.data) || (request.resource.data.re is map && request.resource.data.re.keys().hasOnly(['id','n','t'])))
@@ -146,7 +160,7 @@ service cloud.firestore {
       // Содержимое вложений (до ~680 КБ): читают участники чата, создаёт автор, менять нельзя
       match /files/{fid} {
         allow read: if isMember(chatId);
-        allow create: if isMember(chatId) && !banned()
+        allow create: if isMember(chatId) && !banned() && canDmChat(chatId)
           && request.resource.data.keys().hasOnly(['uid','name','type','sz','data','ts'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.name is string && request.resource.data.name.size() <= 100
@@ -166,7 +180,7 @@ service cloud.firestore {
     }
     match /calls/{callId} {
       allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
-      allow create: if signedIn()
+      allow create: if signedIn() && canDm(request.resource.data.to)
         && request.resource.data.keys().hasOnly(['from','to','fromName','status','offer','ts','video'])
         && request.resource.data.get('video', false) is bool
         && request.resource.data.from == request.auth.uid
