@@ -195,7 +195,7 @@ function voiceCard(a,tm,load){const m=/^voice-(\d+)-([0-9a-z]+)\./.exec(a.n||"")
  sm.append(el("span"),sp,el("span2",0,tm));bd.append(w,sm);c.append(play,bd);paint(c);return c}
 window.KDC={record,recBtn,voiceCard,bind,leave,snap,play,watch,sending,take(){stopAct();const m=reply;if(!m)return{};setReply(null);return{re:{id:m.id,n:String(m.d.name||"").slice(0,30),t:raw(m.d).slice(0,80)}}}};
 
-/* ===== Свайп вправо по всей строке сообщения = ответить ===== */
+/* ===== Свайп влево по всей строке сообщения = ответить (как в Telegram) ===== */
 const sw=el("style");sw.textContent=`html body #c-chat #th #cm{touch-action:pan-y}#cm>.kc-drag,#cm .m.kc-drag{transition:none!important}
 .kc-si{position:fixed;width:34px;height:34px;margin:-17px 0 0;border-radius:50%;background:#1c1826d9;color:#fff;display:grid;place-items:center;pointer-events:none;z-index:25;opacity:0}.kc-si svg{width:19px;height:19px}.kc-si.on{background:#a855f7}
 .kc-rp{display:flex;align-items:center;gap:10px;flex:none;padding:6px max(14px,calc((100vw - 980px)/2 + 14px));background:#14101c;color:#fff;font:14px/1.35 system-ui,sans-serif;animation:kcb .2s ${EASE}}
@@ -206,25 +206,25 @@ document.head.append(sw);
 const TRIG=56,MAXX=90,SLOP=10;let g=null,eat=0;
 /* строку ищем по высоте касания, поэтому попадать в пузырь не нужно */
 const rowAt=(cm,y)=>[...cm.children].find(r=>{const b=r.getBoundingClientRect();return y>=b.top-3&&y<=b.bottom+3&&(r.matches("[data-mid]")||r.querySelector("[data-mid]"))});
-function gStart(x,y,target){if(x<=28)return;const cm=target.closest&&target.closest("#cm");if(!cm||!ctx||sel.size||target.closest("input,textarea,.kc-r"))return;
+function gStart(x,y,target){const cm=target.closest&&target.closest("#cm");if(!cm||!ctx||sel.size||target.closest("input,textarea,.kc-r"))return;
  const row=rowAt(cm,y);if(!row)return;const b=row.matches("[data-mid]")?row:row.querySelector("[data-mid]");if(!b.kcMsg)return;
  g={x,y,cm,row,msg:b.kcMsg,lock:0,d:0,armed:false,ic:null}}
 /* true = жест наш, прокрутку надо отменить */
 function gMove(x,y){if(!g)return false;const mx=x-g.x,my=y-g.y;
  if(!g.lock){if(Math.abs(mx)<SLOP&&Math.abs(my)<SLOP)return false;
-  if(!(mx>0&&mx>Math.abs(my)*1.6)){g=null;return false}
-  g.lock=1;g.x+=SLOP;g.row.getAnimations().forEach(a=>a.cancel());g.row.classList.add("kc-drag");
+  if(!(mx<0&&-mx>Math.abs(my)*1.6)){g=null;return false}
+  g.lock=1;g.x-=SLOP;g.row.getAnimations().forEach(a=>a.cancel());g.row.classList.add("kc-drag");
   g.ic=el("div","kc-si");g.ic.innerHTML=svg(IC.rp);document.body.append(g.ic)}
- const raw_=Math.max(0,x-g.x),d=raw_<=TRIG?raw_:Math.min(MAXX,TRIG+(raw_-TRIG)*.35);g.d=d;
- g.row.style.transform=`translate3d(${d}px,0,0)`;
+ const raw_=Math.max(0,g.x-x),d=raw_<=TRIG?raw_:Math.min(MAXX,TRIG+(raw_-TRIG)*.35);g.d=d;
+ g.row.style.transform=`translate3d(${-d}px,0,0)`;
  const r=g.row.getBoundingClientRect(),c=g.cm.getBoundingClientRect(),p=Math.min(1,d/TRIG);
- g.ic.style.left=(c.left+8)+"px";g.ic.style.top=Math.max(c.top+18,Math.min(c.bottom-18,r.top+r.height/2))+"px";
+ g.ic.style.left=(c.right-42)+"px";g.ic.style.top=Math.max(c.top+18,Math.min(c.bottom-18,r.top+r.height/2))+"px";
  g.ic.style.opacity=p;g.ic.style.transform=`scale(${.4+.6*p})`;
  const armed=d>=TRIG;if(armed!=g.armed){g.armed=armed;g.ic.classList.toggle("on",armed);if(armed){vib();g.ic.animate([{transform:"scale(1.3)"},{transform:"scale(1)"}],{duration:180,easing:EASE})}}
  return true}
 function gEnd(cancel){const s=g;g=null;if(!s||!s.lock)return;eat=Date.now()+350;
  const {row,ic}=s;row.classList.remove("kc-drag");row.style.transform="";
- if(!calm())row.animate([{transform:`translate3d(${s.d}px,0,0)`},{transform:"none"}],{duration:260,easing:EASE});
+ if(!calm())row.animate([{transform:`translate3d(${-s.d}px,0,0)`},{transform:"none"}],{duration:260,easing:EASE});
  ic.animate([{opacity:ic.style.opacity},{opacity:0,transform:"scale(.4)"}],{duration:180,fill:"forwards"}).onfinish=()=>ic.remove();
  /* фокус ставим прямо в обработчике касания, иначе iPhone не откроет клавиатуру */
  if(s.armed&&!cancel&&ctx)setReply(s.msg)}
