@@ -121,5 +121,6 @@ const fill=()=>{list.textContent="";const k=norm(q.trim()),f=C.filter(x=>norm(x[
 if(!f.length)return list.append(el("p","st-m",L("Ничего не найдено. Попробуйте другое слово.","Hech narsa topilmadi.","Nothing found. Try another word.")));
 const g=group(list);for(const x of f)row(g,x[3],x[4],()=>go(x[0]),{ic:x[1],h:x[2]})};
 i.oninput=()=>{q=i.value;fill()};fill()}
+window.kdSetBack=()=>{if(!page)return false;go("");return true};
 const prev=window.show;window.show=function(v){prev(v);if(v=="set"){page="";q="";base=d={};draw(true)}else document.querySelector(".st-bar")?.remove()};
 onAuthStateChanged(auth,async u=>{pv=null;draw();if(!u)return;try{pv=(await getDoc(doc(db,"privacy",u.uid))).data()||{};cache(u.uid)}catch(e){}if(page=="privacy"){base=current().privacy;d={...base}}draw()});
