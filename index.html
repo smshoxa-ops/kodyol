@@ -1030,6 +1030,15 @@ html,body{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .rlg-i span{position:absolute;left:6px;bottom:5px;font-size:12px;text-shadow:0 1px 3px #000}.rlg-i em{position:absolute;right:6px;top:5px;font-style:normal;font-size:12px}
 </style>
 </head><body>
+<div id="kd-splash" aria-hidden="true"><img src="logo.png" alt=""><b>FION</b></div>
+<style>#kd-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#2a0b45,#070508 70%);color:#fff;font:800 30px system-ui,sans-serif;letter-spacing:.3em;pointer-events:none;animation:kds-out .45s 1.5s forwards}
+#kd-splash img{width:112px;height:112px;border-radius:28px;animation:kds-in .8s cubic-bezier(.2,1.5,.4,1) both,kds-glow 1.2s .5s both}
+#kd-splash b{animation:kds-text .6s .45s both;padding-left:.3em}
+@keyframes kds-in{from{transform:scale(.3) rotate(-25deg);opacity:0}}
+@keyframes kds-glow{50%{box-shadow:0 0 60px 12px #a905ee99}}
+@keyframes kds-text{from{opacity:0;transform:translateY(16px)}}
+@keyframes kds-out{to{opacity:0;transform:scale(1.08);visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#kd-splash,#kd-splash *{animation-duration:.01s!important}}</style>
 <style>
 /* ===== Главный экран: панель ===== */
 #v-home>.hero{display:none}
@@ -1847,7 +1856,7 @@ function ntIn(s,u){
   const here=window.curV=="chat"&&room==d.id&&!document.hidden;
   if(!window.KS||KS.on)ntChime(here?.4:1);
   if(here)return;
-  try{if(navigator.vibrate)navigator.vibrate([80,40,80])}catch(e){}
+  try{if(navigator.vibrate&&localStorage.getItem("kd_vib")!="0")navigator.vibrate([80,40,80])}catch(e){}
   if(document.hidden){ntUnread++;document.title="("+ntUnread+") "+ntTitle;ntSys(d.id,name,txt)}
   else ntBanner(d.id,name,txt)
  })}
