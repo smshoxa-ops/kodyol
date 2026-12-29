@@ -98,7 +98,9 @@ function chips(m,b){const n={};Object.values(m.d.r||{}).forEach(e=>{if(ALL.inclu
  const w=el("div","kc-r");w.onpointerdown=e=>e.stopPropagation();
  keys.forEach(e=>{const c=btn(n[e]>1?e+" "+n[e]:e,()=>react(m,e));if(m.d.r[ctx.me]==e)c.className="me";
   if(old&&!old.includes(e))c.style.animation="kce .4s cubic-bezier(.34,1.8,.64,1)";w.append(c)});b.append(w)}
-function setReply(m){rbar&&rbar.remove();rbar=null;reply=m;if(!m)return;const i=document.getElementById("ci");rbar=bar("bottom:"+(innerHeight-i.getBoundingClientRect().top+14)+"px");rbar.append(el("span",0,"↩ "+m.d.name+": "+raw(m.d)),btn("✕",()=>setReply(null)));i.focus()}
+function setReply(m){rbar&&rbar.remove();rbar=null;reply=m;if(!m)return;const i=document.getElementById("ci"),comp=i.closest(".bar");
+ rbar=el("div","kc-rp");const ic=el("i"),tx=el("div");ic.innerHTML=svg(IC.rp);tx.append(el("b",0,m.d.name),el("span",0,raw(m.d)));tx.onclick=()=>jump(m.id);
+ const x=btn("✕",()=>setReply(null));x.onpointerdown=e=>e.preventDefault();rbar.append(ic,tx,x);comp.before(rbar);i.focus({preventScroll:true})}
 const copy=l=>navigator.clipboard.writeText(l.map(m=>raw(m.d)).join("\n"));
 function forward(l){const c=ctx;sheet(c.targets().map(([id,name])=>[name,async()=>{for(const m of l){if(m.d.att||m.d.text.startsWith("§call"))continue;await addDoc(collection(db,"chats",id,"msgs"),{...c.who(),text:m.d.text,fw:String(m.d.fw||m.d.name).slice(0,30),ts:serverTimestamp()});if(id!="general")await setDoc(doc(db,"chats",id),{last:raw(m.d).slice(0,80),lu:c.me,ts:serverTimestamp()},{merge:true})}clearSel()}]))}
 function remove(l){const c=ctx,ref=m=>doc(db,"chats",m.room,"msgs",m.id),items=[[T().me,async()=>{for(const m of l)await updateDoc(ref(m),{hid:arrayUnion(c.me)});clearSel()}]];
@@ -121,11 +123,11 @@ function bind(b,id,d,c){
  if(d.re){const q=el("span","kc-q",d.re.n+": "+d.re.t);q.onclick=e=>{e.stopPropagation();jump(d.re.id)};b.prepend(q)}
  if(d.fw)b.prepend(el("span","kc-f",T().from+d.fw));
  chips(m,b);
- let x=0,y=0,dx=0,timer,held=false,down=false,moved=false;
- const end=()=>{clearTimeout(timer);down=false;b.style.transform="";if(dx<-60){held=true;vib();setReply(m)}dx=0};
+ b.kcMsg=m;let x=0,y=0,timer,held=false,down=false,moved=false;
+ const end=()=>{clearTimeout(timer);down=false};
  b.addEventListener("pointerdown",e=>{x=e.clientX;y=e.clientY;pt={x,y};held=false;moved=false;down=true;timer=setTimeout(()=>{held=true;down=false;vib();sel.size?toggle(m,b):menu(m,b)},450)});
- b.addEventListener("pointermove",e=>{if(!down)return;const mx=e.clientX-x,my=e.clientY-y;if(Math.hypot(mx,my)>10){moved=true;clearTimeout(timer)}if(mx<-10&&Math.abs(mx)>Math.abs(my)){dx=Math.max(mx,-90);b.style.transform=`translateX(${dx}px)`}});
- b.addEventListener("pointerup",end);b.addEventListener("pointercancel",()=>{dx=0;end()});
+ b.addEventListener("pointermove",e=>{if(!down)return;const mx=e.clientX-x,my=e.clientY-y;if(Math.hypot(mx,my)>10){moved=true;clearTimeout(timer)}});
+ b.addEventListener("pointerup",end);b.addEventListener("pointercancel",end);
  b.addEventListener("contextmenu",e=>{e.preventDefault();pt={x:e.clientX,y:e.clientY};if(!held){clearTimeout(timer);down=false;held=true;menu(m,b)}});
  b.addEventListener("click",e=>{if(!sel.size&&e.target.closest(".kc-r"))return;if(held||sel.size){e.preventDefault();e.stopPropagation();if(!held)toggle(m,b);held=false;return}
   if(moved||b.classList.contains("att")||e.target.closest("button,a,b,input,.kc-q"))return;
@@ -192,3 +194,47 @@ function voiceCard(a,tm,load){const m=/^voice-(\d+)-([0-9a-z]+)\./.exec(a.n||"")
  const sp=btn("1×",e=>{rate=rate==1?1.5:rate==1.5?2:1;if(pl)pl.a.playbackRate=rate;paintAll()});
  sm.append(el("span"),sp,el("span2",0,tm));bd.append(w,sm);c.append(play,bd);paint(c);return c}
 window.KDC={record,recBtn,voiceCard,bind,leave,snap,play,take(){const m=reply;if(!m)return{};setReply(null);return{re:{id:m.id,n:String(m.d.name||"").slice(0,30),t:raw(m.d).slice(0,80)}}}};
+
+/* ===== Свайп вправо по всей строке сообщения = ответить ===== */
+const sw=el("style");sw.textContent=`html body #c-chat #th #cm{touch-action:pan-y}#cm>.kc-drag,#cm .m.kc-drag{transition:none!important}
+.kc-si{position:fixed;width:34px;height:34px;margin:-17px 0 0;border-radius:50%;background:#1c1826d9;color:#fff;display:grid;place-items:center;pointer-events:none;z-index:25;opacity:0}.kc-si svg{width:19px;height:19px}.kc-si.on{background:#a855f7}
+.kc-rp{display:flex;align-items:center;gap:10px;flex:none;padding:6px max(14px,calc((100vw - 980px)/2 + 14px));background:#14101c;color:#fff;font:14px/1.35 system-ui,sans-serif;animation:kcb .2s ${EASE}}
+.kc-rp i{display:grid;color:#c084fc}.kc-rp svg{width:22px;height:22px}.kc-rp div{flex:1;min-width:0;border-left:3px solid #c084fc;padding-left:9px;cursor:pointer}.kc-rp b,.kc-rp span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.kc-rp b{color:#c084fc}
+html body:has(#c-chat #th .kc-rp) .kc-down{margin-bottom:56px}
+.kc-rp button{flex:none;width:38px;height:38px;border:0;background:none;color:inherit;font-size:17px;cursor:pointer}`;
+document.head.append(sw);
+const TRIG=56,MAXX=90,SLOP=10;let g=null,eat=0;
+/* строку ищем по высоте касания, поэтому попадать в пузырь не нужно */
+const rowAt=(cm,y)=>[...cm.children].find(r=>{const b=r.getBoundingClientRect();return y>=b.top-3&&y<=b.bottom+3&&(r.matches("[data-mid]")||r.querySelector("[data-mid]"))});
+function gStart(x,y,target){if(x<=28)return;const cm=target.closest&&target.closest("#cm");if(!cm||!ctx||sel.size||target.closest("input,textarea,.kc-r"))return;
+ const row=rowAt(cm,y);if(!row)return;const b=row.matches("[data-mid]")?row:row.querySelector("[data-mid]");if(!b.kcMsg)return;
+ g={x,y,cm,row,msg:b.kcMsg,lock:0,d:0,armed:false,ic:null}}
+/* true = жест наш, прокрутку надо отменить */
+function gMove(x,y){if(!g)return false;const mx=x-g.x,my=y-g.y;
+ if(!g.lock){if(Math.abs(mx)<SLOP&&Math.abs(my)<SLOP)return false;
+  if(!(mx>0&&mx>Math.abs(my)*1.6)){g=null;return false}
+  g.lock=1;g.x+=SLOP;g.row.getAnimations().forEach(a=>a.cancel());g.row.classList.add("kc-drag");
+  g.ic=el("div","kc-si");g.ic.innerHTML=svg(IC.rp);document.body.append(g.ic)}
+ const raw_=Math.max(0,x-g.x),d=raw_<=TRIG?raw_:Math.min(MAXX,TRIG+(raw_-TRIG)*.35);g.d=d;
+ g.row.style.transform=`translate3d(${d}px,0,0)`;
+ const r=g.row.getBoundingClientRect(),c=g.cm.getBoundingClientRect(),p=Math.min(1,d/TRIG);
+ g.ic.style.left=(c.left+8)+"px";g.ic.style.top=Math.max(c.top+18,Math.min(c.bottom-18,r.top+r.height/2))+"px";
+ g.ic.style.opacity=p;g.ic.style.transform=`scale(${.4+.6*p})`;
+ const armed=d>=TRIG;if(armed!=g.armed){g.armed=armed;g.ic.classList.toggle("on",armed);if(armed){vib();g.ic.animate([{transform:"scale(1.3)"},{transform:"scale(1)"}],{duration:180,easing:EASE})}}
+ return true}
+function gEnd(cancel){const s=g;g=null;if(!s||!s.lock)return;eat=Date.now()+350;
+ const {row,ic}=s;row.classList.remove("kc-drag");row.style.transform="";
+ if(!calm())row.animate([{transform:`translate3d(${s.d}px,0,0)`},{transform:"none"}],{duration:260,easing:EASE});
+ ic.animate([{opacity:ic.style.opacity},{opacity:0,transform:"scale(.4)"}],{duration:180,fill:"forwards"}).onfinish=()=>ic.remove();
+ /* фокус ставим прямо в обработчике касания, иначе iPhone не откроет клавиатуру */
+ if(s.armed&&!cancel&&ctx)setReply(s.msg)}
+document.addEventListener("touchstart",e=>{if(e.touches.length!=1){gEnd(true);return}const t=e.touches[0];gStart(t.clientX,t.clientY,e.target)},{passive:true});
+document.addEventListener("touchmove",e=>{if(g&&gMove(e.touches[0].clientX,e.touches[0].clientY)&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener("touchend",e=>{if(g&&g.lock&&e.cancelable)e.preventDefault();gEnd(false)},{passive:false});
+document.addEventListener("touchcancel",()=>gEnd(true));
+/* мышь на компьютере */
+document.addEventListener("pointerdown",e=>{if(e.pointerType=="mouse"&&e.button==0)gStart(e.clientX,e.clientY,e.target)},true);
+document.addEventListener("pointermove",e=>{if(e.pointerType=="mouse"&&g)e.buttons&1?gMove(e.clientX,e.clientY):gEnd(true)});
+document.addEventListener("pointerup",e=>{if(e.pointerType=="mouse")gEnd(false)});
+/* после свайпа клик не должен открывать меню или фото */
+document.addEventListener("click",e=>{if(Date.now()<eat&&e.target.closest("#cm")){e.preventDefault();e.stopPropagation()}},true);
