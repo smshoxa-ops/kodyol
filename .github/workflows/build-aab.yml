@@ -1,0 +1,56 @@
+name: Build FFION AAB
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Prepare app folder
+        run: |
+          mkdir -p app/www
+          find . -maxdepth 1 -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' -o -name '*.json' -o -name '*.png' -o -name '*.jpg' -o -name '*.mp3' -o -name '*.mp4' \) -exec cp {} app/www/ \;
+          if [ -d img ]; then cp -r img app/www/; fi
+          cd app
+          echo '{"name":"ffion","version":"1.0.0","private":true}' > package.json
+          echo '{"appId":"ffion.com","appName":"FFION","webDir":"www","backgroundColor":"#070508"}' > capacitor.config.json
+          npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
+          npx cap add android
+      - name: Icons and version
+        working-directory: app
+        run: |
+          sudo apt-get update >/dev/null
+          sudo apt-get install -y imagemagick >/dev/null
+          R=android/app/src/main/res
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${d%%:*}; z=${d##*:}
+            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              convert www/icon-512.png -resize ${z}x${z} $R/mipmap-$n/$f.png
+            done
+          done
+          rm -f $R/mipmap-anydpi-v26/ic_launcher.xml $R/mipmap-anydpi-v26/ic_launcher_round.xml
+          sed -i "s/versionCode 1/versionCode $((100 + GITHUB_RUN_NUMBER))/" android/app/build.gradle
+          npx cap sync android
+      - name: Build
+        working-directory: app/android
+        run: ./gradlew bundleRelease
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | tr -d '\r' | base64 -d -i > "$RUNNER_TEMP/key.jks"
+          keytool -exportcert -rfc -keystore "$RUNNER_TEMP/key.jks" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" > "$RUNNER_TEMP/cert.pem"
+          openssl x509 -in "$RUNNER_TEMP/cert.pem" -noout -fingerprint -sha1 | grep -i '07:02:6B:02:A2:7E:6D:A2:4D:6F:AB:E7:7F:E9:D0:A5:BB:88:68:54'
+          jarsigner -keystore "$RUNNER_TEMP/key.jks" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD -signedjar FFION.aab app/android/app/build/outputs/bundle/release/app-release.aab "$KEY_ALIAS"
+          rm "$RUNNER_TEMP/key.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FFION-aab
+          path: FFION.aab
