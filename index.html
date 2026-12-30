@@ -1720,7 +1720,7 @@ function openTrack(k){show("fold");var sw=S$("kdSw");if(sw)sw.click();var b=docu
 S$("v-home").addEventListener("click",function(ev){var b=ev.target.closest("[data-track],[data-start],[data-pick]");if(!b)return;
  if(b.dataset.track){openTrack(b.dataset.track);return}
  if(b.dataset.start){if(b.classList.contains("hit"))return;b.classList.add("hit");try{navigator.vibrate&&navigator.vibrate(12);window.KS&&KS.play("pop")}catch(x){}
-  setTimeout(function(){b.classList.remove("hit");show("fold")},matchMedia("(prefers-reduced-motion:reduce)").matches?0:330);return}
+  setTimeout(function(){b.classList.remove("hit");window.kdGameCenter?window.kdGameCenter():show("fold")},matchMedia("(prefers-reduced-motion:reduce)").matches?0:330);return}
  var S=duo(),q=daily(CR[S.tr]?S.tr:"fs");if(!q||q.pick!=null)return;
  try{localStorage.setItem("kd_daily",JSON.stringify({day:q.day,tr:q.tr,pick:+b.dataset.pick}))}catch(x){}
  var sec=b.closest(".fh-ch"),tmp=document.createElement("div");tmp.innerHTML=chall(q.tr);sec.replaceWith(tmp.firstChild)});
@@ -5313,7 +5313,17 @@ function showStep(){
   s.left=shuf(s.g.map(function(x,i){return{i:i,s:x.t}}));s.right=shuf(s.g.map(function(x,i){return{i:i,s:shortD(x)}}));s.a=null;s.n=0;
   h+='<div class="kp-tag m">'+ico("task")+esc(L.pairs)+'</div><div class="kp-q">'+esc(L.pairs)+'</div><div class="kp-mt" id="kpMt"></div>';
   B.innerHTML=h+'</div>';drawMatch(s);ft("","")}
- B.scrollTop=0}
+ B.scrollTop=0;qTimer(s)}
+function qTimer(s){
+ if(s.t=="intro")return;
+ var left=s.t=="pick"||s.t=="code"?30:60,el=document.createElement("div");el.style.cssText="text-align:right;font-weight:900;font-size:18px";el.textContent="⏱ "+left;$("kpBody").prepend(el);
+ var id=setInterval(function(){
+  if(!P||P.cur!==s||P.lock||!el.isConnected){clearInterval(id);return}
+  if(document.querySelector(".kd-mod"))return;
+  el.textContent="⏱ "+(--left);if(left<=5)el.style.color="#ff4b4b";
+  if(left>0)return;clearInterval(id);P.lock=true;
+  var r=s.t=="pick"||s.t=="code"?(s.o.find(function(o){return o.r})||{}).s:s.t=="asm"?s.ans.join(" "):"время вышло";
+  verdict(false,r||"")},1000)}
 function next(){showStep()}
 /* выбор варианта */
 function checkPick(){
