@@ -1,6 +1,6 @@
 // KodYol service worker: офлайн-режим для статических файлов сайта
-const CACHE = "kodyol-v211";
-const ASSETS = ["./", "index.html", "projects.js", "chat.js", "settings.js", "nav.js", "chat-bg.jpg", "manifest.json", "icon-192.png", "icon-512.png", "logo.png", "favicon.png", "ring-out.mp3", "ring-in.mp3", "terms.html", "privacy.html", "community.html", "delete-account.html"];
+const CACHE = "kodyol-v213";
+const ASSETS = ["./", "index.html", "projects.js", "chat.js", "settings.js", "nav.js", "games.js", "chat-bg.jpg", "manifest.json", "icon-192.png", "icon-512.png", "logo.png", "favicon.png", "ring-out.mp3", "ring-in.mp3", "terms.html", "privacy.html", "community.html", "delete-account.html"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(

@@ -1,6 +1,30 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Game Center: барабан не чаще раза в 24 часа по времени сервера
+    match /games/{uid} {
+      // награда по полю f: не чаще раза в сутки (UTC), время ставит сервер
+      function daily(f) {
+        return request.resource.data.get(f, null) == resource.data.get(f, null)
+          || request.resource.data[f] == request.time
+            && (resource.data.get(f, null) == null || resource.data[f].date() != request.time.date());
+      }
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == uid && request.resource.data.rp <= 60
+        && !request.resource.data.keys().hasAny(['chestAt', 'missAt', 'flipAt'])
+        && (!('spinAt' in request.resource.data) || request.resource.data.spinAt == request.time);
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.rp <= resource.data.rp + 60
+        && daily('chestAt') && daily('missAt')
+        && (request.resource.data.get('flipAt', null) == resource.data.get('flipAt', null)
+              && request.resource.data.get('flips', 0) == resource.data.get('flips', 0)
+          || request.resource.data.flipAt == request.time && request.resource.data.flips <= 3
+              && request.resource.data.flips == (resource.data.get('flipAt', null) != null
+                && resource.data.flipAt.date() == request.time.date() ? resource.data.flips + 1 : 1))
+        && (request.resource.data.get('spinAt', null) == resource.data.get('spinAt', null)
+          || (request.resource.data.spinAt == request.time
+            && (resource.data.get('spinAt', null) == null || request.time > resource.data.spinAt + duration.value(24, 'h'))));
+    }
 
     // забаненный пользователь теряет доступ ко всему (кроме чтения своей записи бана)
     function signedIn() { return request.auth != null && !exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }

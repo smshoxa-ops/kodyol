@@ -16,6 +16,8 @@ jobs:
         run: npm install
       - name: Add Android
         run: npx cap add android
+      - name: Vibration permission
+        run: sed -i 's#<application#<uses-permission android:name="android.permission.VIBRATE" />\n    <application#' android/app/src/main/AndroidManifest.xml
       - name: App icons
         run: |
           sudo apt-get install -y imagemagick >/dev/null
