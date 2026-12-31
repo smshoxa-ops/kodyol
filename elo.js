@@ -65,7 +65,8 @@ var css=`#elo{--b:#000;--c:#17171d;--t:#fff;position:fixed;inset:0;z-index:210;o
 .est .g>div,.gc{padding:14px;border-radius:18px;border:1px solid #8b3dff44;background:linear-gradient(135deg,#8b3dff1f,#8b3dff08)}.est b{display:block;font-size:22px}.est span{font-size:12px;opacity:.65}.est em{font-style:normal;color:#35d07f}.est s{text-decoration:none;color:#ff5c7a}
 .gc{margin-top:8px}.gc>b{color:var(--t,inherit)}.gc>b.dn{color:#ff5c7a}.ch{display:block;width:100%;height:150px;margin-top:8px}.ch .ln{fill:none;stroke:#ff6a1f;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px #ff6a1f)}@keyframes chd{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.pelo:after,.est,.est *{animation:none!important}}
-@media(prefers-reduced-motion:reduce){#elo *,.elc *{animation:none!important}}`;
+@media(prefers-reduced-motion:reduce){#elo *,.elc *{animation:none!important}}.est .gc{position:relative;overflow:hidden;aspect-ratio:2.4;min-height:160px;box-sizing:border-box;margin:0 0 8px;padding:16px 18px;border-radius:12px;border:1px solid #ffffff26;background:linear-gradient(160deg,#0b0d11 30%,#1b1f27);color:#fff}.est .gc>b,.est .gc>span{position:relative;z-index:1;display:block;text-align:left}.est .gc>b{color:#fff;font-size:30px;line-height:1.1}.est .gc>span{color:#a9adb6;opacity:1;font-size:13px;margin-top:2px}.est .gc>.ch{position:absolute;left:0;bottom:0;width:100%;height:100%;margin:0}
+`;
 document.head.insertAdjacentHTML("beforeend","<style>"+css+"</style>");
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 function G(){return window.KG}
@@ -144,15 +145,15 @@ function finish(r,base,games,ok){screen("Матч",'<p>Сохраняю резу
 var l10=10;
 function chart(n){
  var v=[0];for(var k=1;k<=n;k++)v.push(k*PER);if(!n)v.push(0);
- var mx=Math.max(200,n*PER),d="M"+v.map(function(y,i){return(i*300/(v.length-1)).toFixed(1)+","+(100-y/mx*90).toFixed(1)}).join("L"),id="cg"+(++uid);
- return'<svg class="ch" viewBox="0 -4 300 114" preserveAspectRatio="none" role="img" aria-label="График ELO"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff6a1f" stop-opacity=".5"/><stop offset="1" stop-color="#ff6a1f" stop-opacity="0"/></linearGradient></defs><path d="'+d+'L300,110L0,110Z" fill="url(#'+id+')"/><path class="ln" d="'+d+'"/></svg>'}
+ var mx=Math.max(PER,n*PER),d="M"+v.map(function(y,i){return(i*300/(v.length-1)).toFixed(1)+","+(n?82-y/mx*44:66).toFixed(1)}).join("L"),id="cg"+(++uid);
+ return'<svg class="ch" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="График ELO"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff6a1f" stop-opacity=".38"/><stop offset="1" stop-color="#ff6a1f" stop-opacity="0"/></linearGradient></defs><path d="'+d+'L300,120L0,120Z" fill="url(#'+id+')"/><path class="ln" d="'+d+'"/></svg>'}
 function card(host,id,own){if(!G()||!me()||!window.kdApi)return;G().getDoc(G().doc(G().db,"users",id)).then(function(s){if(!host.isConnected)return;
  var st=own?window.kdApi.stats():{n:(s.data()||{}).lessons||0},elo=st.n*PER,i=idx(elo);
  var pid=host.querySelector(".pid");if(pid){var o=pid.querySelector(".pelo");if(o)o.remove();var c=document.createElement("button");c.className="pelo";c.style.setProperty("--rc",COL[i][1]);c.style.setProperty("--r1",COL[i][0]);c.setAttribute("aria-label",N[i]+", "+elo+" ELO");c.innerHTML='<span class="pk"><em></em><i>'+badge(i,24)+'</i></span><b>'+num(elo)+'</b>';c.onclick=ranks;pid.append(c)}
  function tile(v,t){return'<div><b>'+v+'</b><span>'+t+'</span></div>'}
  var tiles=tile(st.n,"Пройдено уроков")+tile(N[i],"Ранг")+(own?tile(num(st.xp),"Всего XP")+tile(st.stars,"Звёзд за уроки"):'');
  var el=document.createElement("div");el.className="est";
- el.innerHTML='<div class="g">'+tiles+'</div><div class="gc"><b>'+(elo?'+':'')+elo+'</b><span>Изменение ELO'+(i<7?', до '+N[i+1]+': '+(low(i+1)-elo):'')+'</span>'+chart(st.n)+'</div>'+(own?'<button class="elbtn">Ранги и рейтинг</button>':'');
+ el.innerHTML='<div class="gc"><b>'+(elo?'+':'')+elo+'</b><span>Изменение ELO'+(i<7?', до '+N[i+1]+': '+(low(i+1)-elo):'')+'</span>'+chart(st.n)+'</div><div class="g">'+tiles+'</div>'+(own?'<button class="elbtn">Ранги и рейтинг</button>':'');
  var old=host.querySelector(".est");if(old)old.remove();var pc=host.querySelector(".pcard");pc?pc.after(el):host.append(el);if(own)el.querySelector(".elbtn").onclick=ranks}).catch(function(){})}
 function sound(big){try{var C=new(window.AudioContext||window.webkitAudioContext)();
  function tone(f,to,at,d,type,v){var o=C.createOscillator(),g=C.createGain(),t=C.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(C.destination);o.start(t);o.stop(t+d)}
