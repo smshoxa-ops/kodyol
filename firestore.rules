@@ -5,12 +5,16 @@ service cloud.firestore {
     match /elo/{uid} {
       allow read: if request.auth != null;
       allow create: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['elo','base','games','open','st'])
+        && request.resource.data.keys().hasOnly(['elo','base','games','open','st','h'])
+        && (!('h' in request.resource.data) || request.resource.data.h is list && request.resource.data.h.size() <= 50
+          && request.resource.data.h[request.resource.data.h.size() - 1].e == request.resource.data.elo)
         && request.resource.data.elo == 1000 && request.resource.data.base == 1000
         && request.resource.data.games == 1 && request.resource.data.open == true
         && request.resource.data.st == request.time;
       allow update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['elo','base','games','open','st'])
+        && request.resource.data.keys().hasOnly(['elo','base','games','open','st','h'])
+        && (!('h' in request.resource.data) || request.resource.data.h is list && request.resource.data.h.size() <= 50
+          && request.resource.data.h[request.resource.data.h.size() - 1].e == request.resource.data.elo)
         && (
           request.resource.data.open == true && request.resource.data.st == request.time
             && request.time > resource.data.st + duration.value(60, 's')

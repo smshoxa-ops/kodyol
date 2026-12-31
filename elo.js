@@ -4,8 +4,9 @@ var COL=[["#777","#333"],["#ffc08a","#8a4a1c"],["#fff","#7d879c"],["#fff09a","#b
 var SH=["M50 8a42 42 0 1 1-.1 0Z","M50 6a44 44 0 1 1-.1 0Z","M50 4 90 27V73L50 96 10 73V27Z","M50 4 95 36 81 92H19L5 36Z","M50 2 63 22 94 18 82 50 94 82 63 78 50 98 37 78 6 82 18 50 6 18 37 22Z","M22 10H78L98 38 50 98 2 38Z","M50 2 66 18 98 8 88 52 72 82 50 98 28 82 12 52 2 8 34 18Z","M50 0 62 16 80 4 79 24 100 20 88 44 98 62 78 66 74 88 60 82 50 100 40 82 26 88 22 66 2 62 12 44 0 20 21 24 20 4 38 16Z"];
 var LOGO="M27 62C23 46 28 36 31 27Q38 31 41 37Q46 27 52 22Q56 31 59 37Q64 32 70 29C76 40 78 52 73 63C68 75 32 76 27 62Z";
 var uid=0;
-function idx(e,g){return g<5?0:Math.min(7,1+Math.max(0,Math.floor((e-1000)/200)))}
-function badge(i,s){var id="el"+(++uid),c=COL[i];return'<svg viewBox="-4 -4 108 112" width="'+s+'" height="'+s+'" role="img" aria-label="'+N[i]+'"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+c[0]+'"/><stop offset=".55" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[0]+'"/></linearGradient></defs><path d="'+SH[i]+'" fill="#000" opacity=".45" transform="translate(0 5)"/><path d="'+SH[i]+'" fill="url(#'+id+')" stroke="'+c[0]+'" stroke-width="2" stroke-linejoin="round"/><path d="'+SH[i]+'" fill="#140a22" stroke="'+c[0]+'" stroke-width="1.5" transform="translate(13 13) scale(.74)"/><path d="'+LOGO+'" fill="url(#'+id+')" stroke="#fff" stroke-opacity=".6"/><ellipse cx="43" cy="55" rx="4" ry="6.5" fill="#140a22"/><ellipse cx="57" cy="55" rx="4" ry="6.5" fill="#140a22"/>'+(i>5?'<path d="M50 6l5 8-5 8-5-8Z" fill="#fff"/>':'')+'</svg>'}
+function idx(e){return Math.min(7,1+Math.max(0,Math.floor(((e||1000)-1000)/200)))}
+function low(i){return 1000+(i-1)*200}
+function badge(i,s){var id="el"+(++uid),c=COL[i];return'<svg viewBox="-4 -4 108 112" width="'+s+'" height="'+s+'" role="img" aria-label="'+N[i]+'"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+c[0]+'"/><stop offset=".55" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[0]+'"/></linearGradient></defs><path d="'+SH[i]+'" fill="#000" opacity=".45" transform="translate(0 5)"/><path d="'+SH[i]+'" fill="url(#'+id+')" stroke="'+c[0]+'" stroke-width="2" stroke-linejoin="round"/><path d="'+SH[i]+'" fill="#140a22" stroke="'+c[0]+'" stroke-width="1.5" transform="translate(13 13) scale(.74)"/><path d="'+LOGO+'" fill="url(#'+id+')" stroke="#fff" stroke-opacity=".6"/><ellipse cx="43" cy="55" rx="4" ry="6.5" fill="#140a22"/><ellipse cx="57" cy="55" rx="4" ry="6.5" fill="#140a22"/>'+Array.from({length:Math.min(i,4)},function(_,k){return'<circle cx="'+(50+(k-(Math.min(i,4)-1)/2)*9)+'" cy="81" r="2.8" fill="'+c[0]+'"/>'}).join("")+(i>5?'<path d="M50 6l5 8-5 8-5-8Z" fill="#fff"/>':'')+'</svg>'}
 var css=`#elo{--b:#000;--c:#17171d;--t:#fff;position:fixed;inset:0;z-index:210;overflow:auto;background:var(--b);color:var(--t);font-family:system-ui;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 40px}
 :root[data-theme=light] #elo{--b:#fff;--c:#f2eef7;--t:#1a0a24}@media(prefers-color-scheme:light){:root:not([data-theme=dark]) #elo{--b:#fff;--c:#f2eef7;--t:#1a0a24}}
 #elo>div{max-width:440px;margin:auto}#elo button,.elc button{border:0;font:inherit;color:inherit;cursor:pointer}
@@ -41,6 +42,24 @@ var css=`#elo{--b:#000;--c:#17171d;--t:#fff;position:fixed;inset:0;z-index:210;o
 .sheet{position:relative;z-index:3;margin-top:-22px;padding:18px 18px 40px;border-radius:30px 30px 0 0;background:var(--b);color:var(--t);min-height:240px;animation:elin .5s .25s backwards}
 #elo .aim{position:absolute;right:18px;top:-24px;width:46px;height:46px;border-radius:16px;background:#ff7f9f;color:#fff;font-size:28px;box-shadow:0 6px 16px #ff4f8f66}
 #elo.lb .sheet .elr{margin:0;padding:12px 2px;border-radius:0;background:none;border-bottom:1px solid #8884}#elo.lb .elgo{background:#5b7cfa;padding:8px 14px}
+#elo.rk .elt button{color:var(--t)}
+.rs{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:14px -14px 0;padding:14px calc(50% - 40px);position:relative}
+#elo .rt{flex:0 0 96px;scroll-snap-align:center;position:relative;background:none;padding:6px 0;opacity:.65;scale:.85;transition:.3s}#elo .rt.on{opacity:1;scale:1.12}.rt span{display:block;font-size:12px;font-weight:800}
+.rt.on svg{filter:drop-shadow(0 0 14px var(--rc))}.rt.me svg{animation:rkp 2s ease-in-out infinite}@keyframes rkp{50%{filter:drop-shadow(0 0 22px var(--rc));translate:0 -4px}}.rt.lk svg{filter:grayscale(.7)}.rt u{position:absolute;right:14px;top:58px;font-size:15px;text-decoration:none}
+.rbody{text-align:center;animation:elin .4s}.rbody h2{margin:6px 0 0}.rr{margin:2px 0;opacity:.65;font-size:13px}.ri{font-weight:800}
+.need{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.need span{border:1px solid var(--rc);border-radius:20px;padding:4px 10px;font-size:12px}
+.pods{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:18px 0 6px;padding-top:12px;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--rc) 40%,transparent),transparent 70%)}
+#elo .pd{--m:#c9d1e0;display:flex;flex-direction:column;align-items:center;min-width:0;padding:0;background:none;animation:elin .45s backwards}#elo .pd.d1{--m:#ffd23f}#elo .pd.d3{--m:#d98a4e}
+.pd .elav{border-color:var(--m);box-shadow:0 0 16px var(--m)}.d1 .elav{width:86px;height:86px}.pd em{font-style:normal;font-size:24px}.pd b{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:6px;font-size:13px}.pd small{color:var(--m);font-weight:800}
+.pd i{width:100%;height:56px;margin-top:6px;border-radius:14px 14px 4px 4px;border-top:3px solid var(--m);background:linear-gradient(color-mix(in srgb,var(--m) 35%,transparent),transparent);font:900 30px system-ui;line-height:56px;color:var(--m)}.d1 i{height:92px;line-height:92px}.d2 i{height:70px;line-height:70px}
+.elr strong{margin-left:auto}.elr.you{outline:2px solid #b44cff}
+.pelo{display:flex;align-items:center;gap:10px;align-self:flex-start;max-width:100%;margin-top:10px;padding:8px 14px 8px 8px;border-radius:18px;border:1px solid var(--rc)!important;background:linear-gradient(135deg,#2a0b4a,#14101f)!important;color:#fff!important;text-align:left;animation:pgl 3s ease-in-out infinite}@keyframes pgl{0%,100%{box-shadow:0 0 6px #8b3dff55}50%{box-shadow:0 0 18px var(--rc)}}
+.pelo img{width:38px;height:38px;border-radius:11px}.pelo span b{display:block;font:900 26px/1 system-ui;color:#fff}.pid .pelo span{color:#fff;overflow:visible}.pelo small{font-size:11px;opacity:.75}
+.pid b{white-space:normal}
+.est{max-width:560px;margin:14px auto;animation:elin .4s}.est .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.est .g>div,.gc{padding:14px;border-radius:18px;border:1px solid #8b3dff44;background:linear-gradient(135deg,#8b3dff1f,#8b3dff08)}.est b{display:block;font-size:22px}.est span{font-size:12px;opacity:.65}.est em{font-style:normal;color:#35d07f}.est s{text-decoration:none;color:#ff5c7a}
+.gc{margin-top:8px}.gc>b{color:#35d07f}.gc>b.dn{color:#ff5c7a}.ch{display:block;width:100%;height:150px;margin-top:8px}.ch .ln{fill:none;stroke:#c66bff;stroke-width:3;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px #b44cff);animation:chd 1.2s ease-out}@keyframes chd{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.pelo,.est,.est *{animation:none!important}}
 @media(prefers-reduced-motion:reduce){#elo *,.elc *{animation:none!important}}`;
 document.head.insertAdjacentHTML("beforeend","<style>"+css+"</style>");
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
@@ -52,7 +71,7 @@ var box,page=0;
 function screen(t,h,back){page++;if(!box){box=document.createElement("div");box.id="elo";document.body.appendChild(box)}box.className="";box.innerHTML='<div><div class="elh"><button aria-label="Назад">←</button>'+t+'</div>'+h+'</div>';box.scrollTop=0;box.querySelector("button").onclick=back||close}
 function close(){page++;if(box)box.remove();box=null}
 function av(u){var p=/^(https:|data:image\/)[^'"()\s\\]+$/.test(u.photo||"")?u.photo:"";return'<span class="elav"'+(p?' style="background-image:url(\''+p+'\')">':'>'+esc((u.name||"?")[0]))+'</span>'}
-function board(tab){tab=tab==="rp"?"rp":"elo";var rp=tab==="rp",unit=rp?" очков":" ELO";
+function board(tab){if(tab!=="rp")return ranks();tab="rp";var rp=tab==="rp",unit=rp?" очков":" ELO";
  var head='<div class="elt'+(rp?'':' r')+'"><i></i><button data-t="rp">Очки</button><button data-t="elo">ELO</button></div>';
  function show(h){screen("Таблица лидеров",head+h);box.className="lb";box.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){if(b.dataset.t!==tab)board(b.dataset.t)}})}
  if(!me())return show('<p>Войдите в аккаунт, чтобы видеть рейтинг.</p>');
@@ -76,27 +95,62 @@ function board(tab){tab=tab==="rp"?"rp":"elo";var rp=tab==="rp",unit=rp?" очк
   var m=box.querySelector(".elbtn");if(m)m.onclick=play;
   box.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){close();var k=document.getElementById("kgB");if(k)k.click();window.kdOpenU&&window.kdOpenU(b.dataset.u)}})
  }).catch(function(){if(at==page)show('<p>Не удалось загрузить. Проверьте интернет'+(rp?'.':' и правила базы.')+'</p>')})}
+function num(n){return Number(n).toLocaleString("ru-RU")}
+function ranks(){
+ var head='<div class="elt r"><i></i><button data-t="rp">Очки</button><button data-t="elo">ELO</button></div>';
+ function show(h){screen("Ранги",head+h);box.className="rk";box.querySelector("[data-t=rp]").onclick=function(){board("rp")}}
+ if(!me())return show('<p>Войдите в аккаунт, чтобы видеть рейтинг.</p>');
+ show('<p>Загружаю…</p>');var at=page,g=G(),uid=me().uid;
+ Promise.all([g.getDocs(g.query(g.collection(g.db,"elo"),g.orderBy("elo","desc"),g.limit(1000))),g.getDocs(g.query(g.collection(g.db,"users"),g.limit(1000))),g.getDoc(ref(uid))]).then(function(r){
+  var m={};r[1].docs.forEach(function(d){m[d.id]=Object.assign({},d.data(),{id:d.id,elo:1000})});
+  var miss=[];r[0].docs.forEach(function(d){if(m[d.id])m[d.id].elo=d.data().elo;else miss.push(d)});
+  return Promise.all(miss.slice(0,100).map(function(d){return g.getDoc(g.doc(g.db,"users",d.id)).then(function(u){if(u.exists())m[d.id]=Object.assign({},u.data(),{id:d.id,elo:d.data().elo})})})).then(function(){
+   if(at!=page)return;
+   var all=Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.elo-a.elo}),my=r[2].exists()?r[2].data().elo:1000,mine=idx(my),sel=mine;
+   var tiles=N.slice(1).map(function(n,k){var i=k+1;return'<button class="rt'+(i===mine?' me':'')+(i>mine?' lk':'')+'" data-i="'+i+'" style="--rc:'+COL[i][1]+'">'+badge(i,78)+(i>mine?'<u>🔒</u>':'')+'<span>'+n+'</span></button>'}).join("");
+   show('<div class="rs">'+tiles+'</div><div class="rbody"></div><button class="elbtn">⚔ Рейтинговый матч</button>');
+   var strip=box.querySelector(".rs"),body=box.querySelector(".rbody");
+   box.querySelector(".elbtn").onclick=play;
+   function pick(i,smooth){sel=i;var lo=low(i),list=all.filter(function(x){return idx(x.elo)===i});
+    strip.querySelectorAll(".rt").forEach(function(b){var on=+b.dataset.i===i;b.classList.toggle("on",on);if(on)strip.scrollTo({left:b.offsetLeft-(strip.clientWidth-b.offsetWidth)/2,behavior:smooth?"smooth":"auto"})});
+    var info=i<mine?"Ранг пройден":i===mine?(i<7?"Ваш ранг. До "+N[i+1]+" нужно набрать "+(low(i+1)-my)+" ELO":"Ваш ранг, высший"):"Осталось "+(lo-my)+" ELO до открытия";
+    var need=N.map(function(n,j){return j>mine?'<span style="--rc:'+COL[j][1]+'">'+n+' +'+(low(j)-my)+'</span>':''}).join("");
+    var pod=[1,0,2].map(function(k){var x=list[k];return'<button class="pd d'+(k+1)+'"'+(x?' data-u="'+esc(x.id)+'"':' disabled')+'>'+(k?'':'<em>👑</em>')+(x?av(x):'<span class="elav">?</span>')+'<b>'+(x?esc(x.name||x.username||"Игрок"):"Свободно")+'</b><small>'+(x?num(x.elo)+" ELO":"—")+'</small><i>'+(k+1)+'</i></button>'}).join("");
+    var rows=list.slice(3).map(function(x,n){return'<button class="elr'+(x.id===uid?' you':'')+'" data-u="'+esc(x.id)+'"><span>'+(n+4)+'</span>'+av(x)+'<b>'+esc(x.name||x.username||"Игрок")+(x.id===uid?" (вы)":"")+'</b><strong>'+num(x.elo)+'</strong></button>'}).join("");
+    body.style.setProperty("--rc",COL[i][1]);
+    body.innerHTML='<h2>'+N[i]+'</h2><p class="rr">'+(i<7?lo+"–"+(lo+199):"от "+lo)+' ELO, игроков: '+list.length+'</p><p class="ri">'+info+'</p><div class="need">'+need+'</div><div class="pods">'+pod+'</div>'+rows;
+    body.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){close();var k=document.getElementById("kgB");if(k)k.click();window.kdOpenU&&window.kdOpenU(b.dataset.u)}})}
+   strip.querySelectorAll(".rt").forEach(function(b){b.onclick=function(){pick(+b.dataset.i,true)}});pick(mine)})
+ }).catch(function(){if(at==page)show('<p>Не удалось загрузить. Проверьте интернет и правила базы.</p>')})}
 /* матч: при старте сразу записывается поражение, результат заменяет его один раз */
+/* если новые правила ещё не опубликованы, матч сохраняется без истории */
+function save(f){return f(true).catch(function(e){if(e&&e.code==="permission-denied")return f(false);throw e})}
 function play(){if(!me())return screen("Матч",'<p>Войдите в аккаунт, чтобы играть на рейтинг.</p>');
  screen("Матч",'<p>10 вопросов. Если выйти до конца, засчитается поражение. Между матчами 1 минута.</p><button class="elbtn">Начать матч</button>');
  var b=box.querySelector(".elbtn");b.onclick=function(){b.disabled=true;var r=ref(me().uid),base,games;
-  tx(function(t){return t.get(r).then(function(s){var d=s.data();base=d?d.elo:1000;games=d?d.games:0;var n={elo:Math.max(1000,base-16),base:base,games:games+1,open:true,st:G().serverTimestamp()};if(d)t.update(r,n);else t.set(r,n)})}).then(function(){ask(r,base,games)}).catch(function(){b.disabled=false;b.textContent="Не вышло. Подождите минуту и нажмите ещё раз"})}}
+  save(function(withH){return tx(function(t){return t.get(r).then(function(s){var d=s.data();base=d?d.elo:1000;games=d?d.games:0;var n={elo:Math.max(1000,base-16),base:base,games:games+1,open:true,st:G().serverTimestamp()};if(withH)n.h=((d&&d.h)||[]).slice(-49).concat({e:n.elo,d:n.elo-base,c:0});if(d)t.update(r,n);else t.set(r,n)})})}).then(function(){ask(r,base,games)}).catch(function(){b.disabled=false;b.textContent="Не вышло. Подождите минуту и нажмите ещё раз"})}}
 function ask(r,base,games){var A=window.kdQA,l=A.Q.map(function(x){return[x[0],x[1],x[1][x[2]]]}).concat(A.TF.map(function(x){return[x[0],["Правда","Ложь"],x[1]?"Правда":"Ложь"]})).sort(function(){return Math.random()-.5}).slice(0,10),n=0,ok=0;
  (function next(){var x=l[n];screen("Вопрос "+(n+1)+"/10",'<h3>'+x[0]+'</h3>'+x[1].map(function(o){return'<button class="elbtn">'+o+'</button>'}).join(""));var lock,at=page;
   box.querySelectorAll(".elbtn").forEach(function(b){b.onclick=function(){if(lock)return;lock=1;var good=b.textContent===new DOMParser().parseFromString(x[2],"text/html").body.textContent;ok+=good;b.style.setProperty("background",good?"#2f9e44":"#c92a4b","important");setTimeout(function(){if(at!=page)return;++n<l.length?next():finish(r,base,games,ok)},600)}})})()}
 function finish(r,base,games,ok){screen("Матч",'<p>Сохраняю результат…</p>');
  var par=.5+Math.min(.4,Math.max(0,base-1000)/3000),nw=Math.max(1000,base+Math.round(32*(ok/l10-par)));
- tx(function(t){return t.get(r).then(function(s){var d=s.data();if(!d.open)throw 0;t.update(r,{elo:nw,open:false})})}).then(function(){
+ save(function(withH){return tx(function(t){return t.get(r).then(function(s){var d=s.data();if(!d.open)throw 0;var n={elo:nw,open:false};if(withH)n.h=(d.h||[]).slice(0,-1).concat({e:nw,d:nw-base,c:ok});t.update(r,n)})})}).then(function(){
   var a=idx(base,games),z=idx(nw,games+1);
-  screen("Итог",'<div class="elc">'+badge(z,120)+'<h3>'+ok+'/10</h3><p>'+(z?nw+' ELO ('+(nw>=base?'+':'')+(nw-base)+')':'Калибровка: '+(games+1)+'/5')+'</p></div><button class="elbtn">К рейтингу</button>');
+  screen("Итог",'<div class="elc">'+badge(z,120)+'<h3>'+ok+'/10</h3><p>'+nw+' ELO ('+(nw>=base?'+':'')+(nw-base)+')'+'</p></div><button class="elbtn">К рейтингу</button>');
   box.querySelector(".elbtn").onclick=board;if(z>a)rankUp(a,z,nw)
  }).catch(function(){screen("Матч",'<p>Результат не сохранён.</p><button class="elbtn">Повторить</button>');box.querySelector(".elbtn").onclick=function(){finish(r,base,games,ok)}})}
 var l10=10;
-function card(host,id,own){if(!G()||!me())return;G().getDoc(ref(id)).then(function(s){if(!host.isConnected)return;var d=s.data()||{elo:1000,games:0},i=idx(d.elo,d.games),el=document.createElement("div");el.className="elc";
- var lo=1000+(i-1)*200,h=badge(i,96)+'<h3>'+N[i].toUpperCase()+'</h3>';
- if(!i)h+='<p>Калибровка: '+d.games+'/5 матчей</p><div class="elbar"><i style="width:'+d.games*20+'%"></i></div>';
- else h+='<b>'+d.elo+' ELO</b><div class="elbar"><i style="width:'+(i<7?(d.elo-lo)/2:100)+'%"></i></div><p>'+(i<7?'До '+N[i+1]+' осталось '+(lo+200-d.elo)+' ELO.':'Высший ранг')+'</p>';
- el.innerHTML=h+(own?'<button class="elbtn">Рейтинг и матчи</button>':'');var old=host.querySelector(".elc");if(old)old.remove();var p=host.querySelector(".pcard");p?p.after(el):host.append(el);if(own)el.querySelector("button").onclick=board}).catch(function(){})}
+function chart(h){if(!h.length)return'<p>График появится после первого матча.</p>';
+ var v=[h[0].e-h[0].d].concat(h.map(function(x){return x.e})),mn=Math.min.apply(0,v),mx=Math.max.apply(0,v),p=v.map(function(y,i){return[(i*300/(v.length-1)).toFixed(1),(100-(mx>mn?(y-mn)/(mx-mn):.5)*90).toFixed(1)]});
+ var d="M"+p.map(function(q){return q.join(",")}).join("L"),id="cg"+(++uid);
+ return'<svg class="ch" viewBox="0 -4 300 114" preserveAspectRatio="none" role="img" aria-label="График ELO"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b44cff" stop-opacity=".45"/><stop offset="1" stop-color="#b44cff" stop-opacity="0"/></linearGradient></defs><path d="'+d+'L300,110L0,110Z" fill="url(#'+id+')"/><path class="ln" d="'+d+'" pathLength="1"/></svg>'}
+function card(host,id,own){if(!G()||!me())return;G().getDoc(ref(id)).then(function(s){if(!host.isConnected)return;var d=s.data()||{elo:1000,games:0},i=idx(d.elo),h=d.h||[];
+ var pid=host.querySelector(".pid");if(pid){var o=pid.querySelector(".pelo");if(o)o.remove();var c=document.createElement("button");c.className="pelo";c.style.setProperty("--rc",COL[i][1]);c.innerHTML='<img src="logo.png" alt="FION"><span><b>'+num(d.elo)+'</b><small>ELO, '+N[i]+'</small></span>';c.onclick=ranks;pid.append(c)}
+ var w=h.filter(function(x){return x.d>0}).length,l=h.length-w,cor=h.reduce(function(a,x){return a+x.c},0),bad=h.length*10-cor,ch=h.length?h[h.length-1].e-(h[0].e-h[0].d):0;
+ function tile(v,t){return'<div><b>'+v+'</b><span>'+t+'</span></div>'}
+ var el=document.createElement("div");el.className="est";
+ el.innerHTML='<div class="g">'+tile(d.games||0,"Матчи")+tile(h.length?'<em>'+w+' W</em> / <s>'+l+' L</s>':'—',"Победы и поражения")+tile(h.length?(cor/Math.max(1,bad)).toFixed(2):'—',"Верные / ошибки")+tile(h.length?(cor/h.length).toFixed(1):'—',"Верных за матч")+'</div><div class="gc"><b class="'+(ch<0?'dn':'')+'">'+(ch>0?'+':'')+ch+'</b><span>Изменение ELO'+(h.length?', матчей: '+h.length:'')+'</span>'+chart(h)+'</div>'+(own?'<button class="elbtn">Рейтинг и матчи</button>':'');
+ var old=host.querySelector(".est");if(old)old.remove();var pc=host.querySelector(".pcard");pc?pc.after(el):host.append(el);if(own)el.querySelector(".elbtn").onclick=ranks}).catch(function(){})}
 function sound(big){try{var C=new(window.AudioContext||window.webkitAudioContext)();
  function tone(f,to,at,d,type,v){var o=C.createOscillator(),g=C.createGain(),t=C.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(C.destination);o.start(t);o.stop(t+d)}
  tone(80,700,0,1.6,"sawtooth",.08);tone(160,30,1.7,1,"sine",.5);[523,659,784,1047].concat(big?[1319,1568,2093]:[]).forEach(function(f,i){tone(f,f,2.1+i*.12,.9,"triangle",.12)});return C}catch(e){}}
