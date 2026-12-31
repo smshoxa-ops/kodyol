@@ -42,14 +42,19 @@ function board(tab){tab=tab==="rp"?"rp":"elo";var rp=tab==="rp",unit=rp?" очк
  if(!me())return show('<p>Войдите в аккаунт, чтобы видеть рейтинг.</p>');
  show('<p>Загружаю…</p>');var at=page,g=G(),col=rp?"games":"elo",key=rp?"rp":"elo";
  var hist=rp?g.getDoc(g.doc(g.db,"games",me().uid)).then(function(s){return(s.data()||{}).hist||[]}).catch(function(){return[]}):Promise.resolve([]);
- g.getDocs(g.query(g.collection(g.db,col),g.orderBy(key,"desc"),g.limit(rp?50:100))).then(function(q){
-  var l=q.docs.map(function(d){return Object.assign({},d.data(),{id:d.id})}).filter(function(x){return rp||x.games>=5}).slice(0,50);
-  return Promise.all([Promise.all(l.map(function(x){return g.getDoc(g.doc(g.db,"users",x.id)).then(function(s){return Object.assign(x,s.data()||{},{games:x.games})}).catch(function(){return x})})),hist])}).then(function(r){
+ Promise.all([g.getDocs(g.query(g.collection(g.db,col),g.orderBy(key,"desc"),g.limit(100))).catch(function(){return{docs:[]}}),g.getDocs(g.query(g.collection(g.db,"users"),g.limit(100)))]).then(function(res){
+  var m={};res[1].docs.forEach(function(d){m[d.id]=Object.assign({},d.data(),{id:d.id,games:0,rp:0,elo:1000})});
+  var extra=res[0].docs.filter(function(d){var x=d.data();if(m[d.id]){Object.assign(m[d.id],rp?{rp:x.rp||0}:{elo:x.elo,games:x.games});return false}return true});
+  extra.forEach(function(d){m[d.id]=Object.assign({},d.data(),{id:d.id})});
+  function val(x){return rp?x.rp:x.games>=5?x.elo:x.games-5}
+  var l=Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return val(b)-val(a)}).slice(0,50);
+  return Promise.all([l,hist])}).then(function(r){
   if(at!=page)return;var l=r[0];
   function who(x){return esc(x.name||x.username||"Игрок")+(x.id===me().uid?" (вы)":"")}
+  function pts(x){return rp?x.rp+" очков":x.games>=5?x.elo+" ELO":"Калибровка "+(x.games||0)+"/5"}
   function rank(x,s){return rp?'':badge(idx(x.elo,x.games),s)}
-  var top=[1,0,2].map(function(n){var x=l[n];return'<button class="p'+(n+1)+'"'+(x?' data-u="'+esc(x.id)+'"':' disabled')+'><span class="elw">'+(n?'':'<span class="crown">👑</span>')+(x?av(x):'<span class="elav">?</span>')+'</span><b>'+(x?who(x):'Свободно')+'</b><span class="elpts">'+(x?x[key]+unit:'—')+'</span><span class="eld">'+(x?rank(x,38):'')+'<em>'+(n+1)+'</em></span></button>'}).join("");
-  var rows=l.slice(3).map(function(x,n){return'<button class="elr" data-u="'+esc(x.id)+'" style="animation-delay:'+(.3+Math.min(n,8)*.06)+'s"><span>'+(n+4)+'</span>'+av(x)+'<b>'+who(x)+'<small>'+x[key]+unit+'</small></b>'+rank(x,32)+'<span class="elgo">Профиль</span></button>'}).join("");
+  var top=[1,0,2].map(function(n){var x=l[n];return'<button class="p'+(n+1)+'"'+(x?' data-u="'+esc(x.id)+'"':' disabled')+'><span class="elw">'+(n?'':'<span class="crown">👑</span>')+(x?av(x):'<span class="elav">?</span>')+'</span><b>'+(x?who(x):'Свободно')+'</b><span class="elpts">'+(x?pts(x):'—')+'</span><span class="eld">'+(x?rank(x,38):'')+'<em>'+(n+1)+'</em></span></button>'}).join("");
+  var rows=l.slice(3).map(function(x,n){return'<button class="elr" data-u="'+esc(x.id)+'" style="animation-delay:'+(.3+Math.min(n,8)*.06)+'s"><span>'+(n+4)+'</span>'+av(x)+'<b>'+who(x)+'<small>'+pts(x)+'</small></b>'+rank(x,32)+'<span class="elgo">Профиль</span></button>'}).join("");
   show('<div class="elp">'+top+'</div>'+rows+(rp?'<h3>Моя история</h3>'+(r[1].length?r[1].map(function(h){return'<div class="elr">'+esc(h)+'</div>'}).join(""):'<p>Пока пусто.</p>'):'<button class="elbtn">⚔ Рейтинговый матч</button>'));
   var m=box.querySelector(".elbtn");if(m)m.onclick=play;
   box.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){close();var k=document.getElementById("kgB");if(k)k.click();window.kdOpenU&&window.kdOpenU(b.dataset.u)}})
