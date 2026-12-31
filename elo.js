@@ -53,13 +53,17 @@ var css=`#elo{--b:#000;--c:#17171d;--t:#fff;position:fixed;inset:0;z-index:210;o
 .pd .elav{border-color:var(--m);box-shadow:0 0 16px var(--m)}.d1 .elav{width:86px;height:86px}.pd em{font-style:normal;font-size:24px}.pd b{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:6px;font-size:13px}.pd small{color:var(--m);font-weight:800}
 .pd i{width:100%;height:56px;margin-top:6px;border-radius:14px 14px 4px 4px;border-top:3px solid var(--m);background:linear-gradient(color-mix(in srgb,var(--m) 35%,transparent),transparent);font:900 30px system-ui;line-height:56px;color:var(--m)}.d1 i{height:92px;line-height:92px}.d2 i{height:70px;line-height:70px}
 .elr strong{margin-left:auto}.elr.you{outline:2px solid #b44cff}
-.pelo{display:flex;align-items:center;gap:10px;align-self:flex-start;max-width:100%;margin-top:10px;padding:8px 14px 8px 8px;border-radius:18px;border:1px solid var(--rc)!important;background:linear-gradient(135deg,#2a0b4a,#14101f)!important;color:#fff!important;text-align:left;animation:pgl 3s ease-in-out infinite}@keyframes pgl{0%,100%{box-shadow:0 0 6px #8b3dff55}50%{box-shadow:0 0 18px var(--rc)}}
-.pelo img{width:38px;height:38px;border-radius:11px}.pelo span b{display:block;font:900 26px/1 system-ui;color:#fff}.pid .pelo span{color:#fff;overflow:visible}.pelo small{font-size:11px;opacity:.75}
+.pelo{position:relative;display:inline-flex;align-items:center;align-self:flex-start;gap:9px;max-width:100%;margin-top:10px;padding:4px 15px 4px 4px;border-radius:40px;background:#08070a!important;color:#fff!important;box-shadow:0 0 0 1px #ffffff1f}
+.pelo:after{content:"";position:absolute;left:10px;right:45%;bottom:-7px;height:9px;border-radius:50%;background:var(--r1);filter:blur(9px);opacity:.7;animation:pgl 3s ease-in-out infinite}@keyframes pgl{50%{opacity:.25}}
+.pid .pelo .pk{display:flex;align-items:center;gap:6px;overflow:visible;padding:3px;border-radius:30px;background:linear-gradient(135deg,var(--r1),var(--rc));color:#fff}
+.pk em{font:900 15px system-ui;font-style:normal;padding-left:8px;text-shadow:0 1px 3px #000a}.pk em:empty{display:none}
+.pk i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#08070a}.pelo>b{font:900 20px/1 system-ui;color:#fff;overflow:visible}
+.pid .pelo>b{display:block;font-size:20px}
 .pid b{white-space:normal}
 .est{max-width:560px;margin:14px auto;animation:elin .4s}.est .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .est .g>div,.gc{padding:14px;border-radius:18px;border:1px solid #8b3dff44;background:linear-gradient(135deg,#8b3dff1f,#8b3dff08)}.est b{display:block;font-size:22px}.est span{font-size:12px;opacity:.65}.est em{font-style:normal;color:#35d07f}.est s{text-decoration:none;color:#ff5c7a}
 .gc{margin-top:8px}.gc>b{color:#35d07f}.gc>b.dn{color:#ff5c7a}.ch{display:block;width:100%;height:150px;margin-top:8px}.ch .ln{fill:none;stroke:#c66bff;stroke-width:3;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px #b44cff);animation:chd 1.2s ease-out}@keyframes chd{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.pelo,.est,.est *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.pelo:after,.est,.est *{animation:none!important}}
 @media(prefers-reduced-motion:reduce){#elo *,.elc *{animation:none!important}}`;
 document.head.insertAdjacentHTML("beforeend","<style>"+css+"</style>");
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
@@ -145,7 +149,9 @@ function chart(h){if(!h.length)return'<p>График появится посл�
  var d="M"+p.map(function(q){return q.join(",")}).join("L"),id="cg"+(++uid);
  return'<svg class="ch" viewBox="0 -4 300 114" preserveAspectRatio="none" role="img" aria-label="График ELO"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b44cff" stop-opacity=".45"/><stop offset="1" stop-color="#b44cff" stop-opacity="0"/></linearGradient></defs><path d="'+d+'L300,110L0,110Z" fill="url(#'+id+')"/><path class="ln" d="'+d+'" pathLength="1"/></svg>'}
 function card(host,id,own){if(!G()||!me())return;G().getDoc(ref(id)).then(function(s){if(!host.isConnected)return;var d=s.data()||{elo:1000,games:0},i=idx(d.elo),h=d.h||[];
- var pid=host.querySelector(".pid");if(pid){var o=pid.querySelector(".pelo");if(o)o.remove();var c=document.createElement("button");c.className="pelo";c.style.setProperty("--rc",COL[i][1]);c.innerHTML='<img src="logo.png" alt="FION"><span><b>'+num(d.elo)+'</b><small>ELO, '+N[i]+'</small></span>';c.onclick=ranks;pid.append(c)}
+ var pid=host.querySelector(".pid");if(pid){var o=pid.querySelector(".pelo");if(o)o.remove();var c=document.createElement("button");c.className="pelo";c.style.setProperty("--rc",COL[i][1]);c.style.setProperty("--r1",COL[i][0]);c.setAttribute("aria-label",N[i]+", "+d.elo+" ELO");c.innerHTML='<span class="pk"><em></em><i>'+badge(i,24)+'</i></span><b>'+num(d.elo)+'</b>';c.onclick=ranks;pid.append(c);
+ /* место в общем рейтинге, только для тех, кто уже играл */
+ if(s.exists())G().getDocs(G().query(G().collection(G().db,"elo"),G().orderBy("elo","desc"),G().limit(1000))).then(function(q){var n=q.docs.filter(function(x){return x.data().elo>d.elo}).length+1;c.querySelector("em").textContent="#"+n}).catch(function(){})}
  var w=h.filter(function(x){return x.d>0}).length,l=h.length-w,cor=h.reduce(function(a,x){return a+x.c},0),bad=h.length*10-cor,ch=h.length?h[h.length-1].e-(h[0].e-h[0].d):0;
  function tile(v,t){return'<div><b>'+v+'</b><span>'+t+'</span></div>'}
  var el=document.createElement("div");el.className="est";
