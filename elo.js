@@ -25,6 +25,22 @@ var css=`#elo{--b:#000;--c:#17171d;--t:#fff;position:fixed;inset:0;z-index:210;o
 @keyframes elin{from{opacity:0;translate:0 20px}}@keyframes elbar{from{transform:scaleX(0)}}
 #elx{position:fixed;inset:0;z-index:400;background:#05010cf5;color:#fff;font-family:system-ui;text-align:center;overflow:hidden;animation:elfade .6s}@keyframes elfade{from{opacity:0}}
 #elx canvas,#elx .f{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#elx .f{background:#fff;opacity:0}#elx .m{position:absolute;left:0;right:0;top:22%}#elx h1{font:900 italic 46px system-ui;margin:16px 0;color:#ffd23f;text-shadow:0 0 24px #ff8a00}#elx button{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 16px);z-index:2;border:1px solid #fff6;background:#0008;color:#fff;border-radius:20px;padding:10px 20px}
+#elo.lb{padding:0;background:var(--b)}#elo.lb>div{min-height:100%;background:linear-gradient(#9b5cff,#c654f5 300px,#ee6fd8 520px,var(--b) 521px);position:relative}
+#elo.lb .elh{position:sticky;top:0;z-index:4;justify-content:center;color:#fff;background:#9b5cff;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;font-size:18px;font-weight:700}#elo.lb .elh button{position:absolute;left:10px;bottom:6px;background:none;font-size:24px}
+#elo.lb .elt{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;margin:0 22px;padding:0;background:#ff7fd0;color:#fff;box-shadow:0 6px 18px #7a1fa055}#elo.lb .elt i{top:0;bottom:0;left:0;width:50%;background:#ff4fb8;border-radius:30px}#elo.lb .elt.r i{left:50%}#elo.lb .elt button+button{border-left:1px solid #ffffff55;border-radius:0}
+#elo.lb .elp{margin:14px 0 0;gap:0;padding:0 14px;color:#fff;background:repeating-conic-gradient(from 0deg at 50% 24%,#ffffff1f 0 9deg,transparent 0 22deg);height:430px;overflow:hidden}
+#elo.lb .elp button{display:flex;flex-direction:column;align-items:center;align-self:end;height:100%;justify-content:flex-end}
+#elo.lb .elp .elav{width:78px;height:78px;border:3px solid #ffffffaa;box-shadow:0 8px 20px #4a107055}#elo.lb .elp .p1 .elav{width:104px;height:104px;border-color:#fff}
+#elo.lb .elw u{position:absolute;bottom:-4px;width:26px;height:26px;line-height:26px;border-radius:50%;background:#ffc93c;color:#fff;text-decoration:none;box-shadow:0 0 0 3px #fff7}.p2 .elw u{left:-2px}.p3 .elw u{right:-2px}
+#elo.lb .crown{position:absolute;right:-10px;top:-18px;rotate:22deg;z-index:2;animation:elcr 2s ease-in-out infinite}
+#elo.lb .elp b{width:100%;margin:8px 0 14px;font-size:15px}
+#elo.lb .eld{position:relative;width:100%;justify-content:flex-start;padding-top:8px;box-sizing:border-box;border-radius:0;background:linear-gradient(#ffd9f6ee,#ffb6ee88 55%,#ff9be011)}
+#elo.lb .eld:before{content:"";position:absolute;left:0;right:0;bottom:100%;height:13px;background:#fff1fc;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
+#elo.lb .p1 .eld{height:218px;z-index:1;box-shadow:0 0 22px #7a1fa044}#elo.lb .p2 .eld{height:168px}#elo.lb .p3 .eld{height:154px}
+#elo.lb .elpts{margin:0;padding:3px 14px;background:#ffd76a;color:#fff;font-size:12px;box-shadow:0 3px 8px #c2569955}.eld small{font-weight:800;color:#f0a51e;font-size:14px;margin-top:3px}#elo.lb .eld em{color:#fff;font-size:68px;font-style:normal;line-height:1.1;text-shadow:0 4px 14px #d453b877}
+.sheet{position:relative;z-index:3;margin-top:-22px;padding:18px 18px 40px;border-radius:30px 30px 0 0;background:var(--b);color:var(--t);min-height:240px;animation:elin .5s .25s backwards}
+#elo .aim{position:absolute;right:18px;top:-24px;width:46px;height:46px;border-radius:16px;background:#ff7f9f;color:#fff;font-size:28px;box-shadow:0 6px 16px #ff4f8f66}
+#elo.lb .sheet .elr{margin:0;padding:12px 2px;border-radius:0;background:none;border-bottom:1px solid #8884}#elo.lb .elgo{background:#5b7cfa;padding:8px 14px}
 @media(prefers-reduced-motion:reduce){#elo *,.elc *{animation:none!important}}`;
 document.head.insertAdjacentHTML("beforeend","<style>"+css+"</style>");
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
@@ -33,12 +49,12 @@ function me(){return G()&&G().auth.currentUser}
 function ref(id){return G().doc(G().db,"elo",id)}
 function tx(fn){return import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js").then(function(f){return f.runTransaction(G().db,fn)})}
 var box,page=0;
-function screen(t,h,back){page++;if(!box){box=document.createElement("div");box.id="elo";document.body.appendChild(box)}box.innerHTML='<div><div class="elh"><button aria-label="Назад">←</button>'+t+'</div>'+h+'</div>';box.scrollTop=0;box.querySelector("button").onclick=back||close}
+function screen(t,h,back){page++;if(!box){box=document.createElement("div");box.id="elo";document.body.appendChild(box)}box.className="";box.innerHTML='<div><div class="elh"><button aria-label="Назад">←</button>'+t+'</div>'+h+'</div>';box.scrollTop=0;box.querySelector("button").onclick=back||close}
 function close(){page++;if(box)box.remove();box=null}
 function av(u){var p=/^(https:|data:image\/)[^'"()\s\\]+$/.test(u.photo||"")?u.photo:"";return'<span class="elav"'+(p?' style="background-image:url(\''+p+'\')">':'>'+esc((u.name||"?")[0]))+'</span>'}
 function board(tab){tab=tab==="rp"?"rp":"elo";var rp=tab==="rp",unit=rp?" очков":" ELO";
  var head='<div class="elt'+(rp?'':' r')+'"><i></i><button data-t="rp">Очки</button><button data-t="elo">ELO</button></div>';
- function show(h){screen("Рейтинг",head+h);box.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){if(b.dataset.t!==tab)board(b.dataset.t)}})}
+ function show(h){screen("Таблица лидеров",head+h);box.className="lb";box.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){if(b.dataset.t!==tab)board(b.dataset.t)}})}
  if(!me())return show('<p>Войдите в аккаунт, чтобы видеть рейтинг.</p>');
  show('<p>Загружаю…</p>');var at=page,g=G(),col=rp?"games":"elo",key=rp?"rp":"elo";
  var hist=rp?g.getDoc(g.doc(g.db,"games",me().uid)).then(function(s){return(s.data()||{}).hist||[]}).catch(function(){return[]}):Promise.resolve([]);
@@ -53,9 +69,10 @@ function board(tab){tab=tab==="rp"?"rp":"elo";var rp=tab==="rp",unit=rp?" очк
   function who(x){return esc(x.name||x.username||"Игрок")+(x.id===me().uid?" (вы)":"")}
   function pts(x){return rp?x.rp+" очков":x.games>=5?x.elo+" ELO":"Калибровка "+(x.games||0)+"/5"}
   function rank(x,s){return rp?'':badge(idx(x.elo,x.games),s)}
-  var top=[1,0,2].map(function(n){var x=l[n];return'<button class="p'+(n+1)+'"'+(x?' data-u="'+esc(x.id)+'"':' disabled')+'><span class="elw">'+(n?'':'<span class="crown">👑</span>')+(x?av(x):'<span class="elav">?</span>')+'</span><b>'+(x?who(x):'Свободно')+'</b><span class="elpts">'+(x?pts(x):'—')+'</span><span class="eld">'+(x?rank(x,38):'')+'<em>'+(n+1)+'</em></span></button>'}).join("");
+  var top=[1,0,2].map(function(n){var x=l[n],v=!x?'—':rp?x.rp:x.games>=5?x.elo:x.games+"/5",lb=rp?"Очки":x&&x.games>=5?"ELO":"Калибровка";return'<button class="p'+(n+1)+'"'+(x?' data-u="'+esc(x.id)+'"':' disabled')+'><span class="elw">'+(n?'':'<svg class="crown" viewBox="0 0 40 30" width="44"><path d="M3 27L1 6l11 9L20 1l8 14 11-9-2 21Z" fill="#ffd23f" stroke="#f29d00" stroke-width="2" stroke-linejoin="round"/></svg>')+(x?av(x):'<span class="elav">?</span>')+(n&&x?'<u>★</u>':'')+'</span><b>'+(x?who(x):'Свободно')+'</b><span class="eld"><span class="elpts">'+lb+'</span><small>'+v+'</small><em>'+(n+1)+'</em></span></button>'}).join("");
   var rows=l.slice(3).map(function(x,n){return'<button class="elr" data-u="'+esc(x.id)+'" style="animation-delay:'+(.3+Math.min(n,8)*.06)+'s"><span>'+(n+4)+'</span>'+av(x)+'<b>'+who(x)+'<small>'+pts(x)+'</small></b>'+rank(x,32)+'<span class="elgo">Профиль</span></button>'}).join("");
-  show('<div class="elp">'+top+'</div>'+rows+(rp?'<h3>Моя история</h3>'+(r[1].length?r[1].map(function(h){return'<div class="elr">'+esc(h)+'</div>'}).join(""):'<p>Пока пусто.</p>'):'<button class="elbtn">⚔ Рейтинговый матч</button>'));
+  show('<div class="elp">'+top+'</div><div class="sheet"><button class="aim" aria-label="Найти меня">◎</button>'+rows+(rp?'<h3>Моя история</h3>'+(r[1].length?r[1].map(function(h){return'<div class="elr">'+esc(h)+'</div>'}).join(""):'<p>Пока пусто.</p>'):'<button class="elbtn">⚔ Рейтинговый матч</button>')+'</div>');
+  box.querySelector(".aim").onclick=function(){var i=l.findIndex(function(x){return x.id===me().uid}),el=i<3?box:box.querySelectorAll(".sheet [data-u]")[i-3];if(i<3)box.scrollTo({top:0,behavior:"smooth"});else if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.animate([{background:"#8b3dff55"},{background:"transparent"}],1500)}};
   var m=box.querySelector(".elbtn");if(m)m.onclick=play;
   box.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){close();var k=document.getElementById("kgB");if(k)k.click();window.kdOpenU&&window.kdOpenU(b.dataset.u)}})
  }).catch(function(){if(at==page)show('<p>Не удалось загрузить. Проверьте интернет'+(rp?'.':' и правила базы.')+'</p>')})}
