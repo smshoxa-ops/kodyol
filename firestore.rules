@@ -2,6 +2,31 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Game Center: барабан не чаще раза в 24 часа по времени сервера
+    match /elo/{uid} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['elo','base','games','open','st'])
+        && request.resource.data.elo == 1000 && request.resource.data.base == 1000
+        && request.resource.data.games == 1 && request.resource.data.open == true
+        && request.resource.data.st == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['elo','base','games','open','st'])
+        && (
+          request.resource.data.open == true && request.resource.data.st == request.time
+            && request.time > resource.data.st + duration.value(60, 's')
+            && request.resource.data.games == resource.data.games + 1
+            && request.resource.data.base == resource.data.elo
+            && (request.resource.data.elo == resource.data.elo - 16
+              || request.resource.data.elo == 1000 && resource.data.elo <= 1016)
+          || resource.data.open == true && request.resource.data.open == false
+            && request.time > resource.data.st + duration.value(15, 's')
+            && request.resource.data.games == resource.data.games
+            && request.resource.data.base == resource.data.base
+            && request.resource.data.st == resource.data.st
+            && request.resource.data.elo >= 1000
+            && request.resource.data.elo <= resource.data.base + 16
+        );
+    }
     match /games/{uid} {
       // награда по полю f: не чаще раза в сутки (UTC), время ставит сервер
       function daily(f) {

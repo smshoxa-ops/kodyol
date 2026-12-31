@@ -2365,7 +2365,7 @@ function pColl(box,card,ban,bd){
  window.addEventListener("scroll",onS,{passive:true});window.addEventListener("resize",onR);
  const im=ban.querySelector("img");if(im&&!im.complete)im.addEventListener("load",onR,{once:true});
  requestAnimationFrame(()=>{measure();last=-1;upd()});setTimeout(onR,400)}
-function prof(box,u,uid,own){box.innerHTML="";const top=mk("div","hd");
+function prof(box,u,uid,own){box.innerHTML="";setTimeout(()=>window.kdElo&&window.kdElo.card(box,uid,own));const top=mk("div","hd");
  if(!own){const bk=mk("button");bk.innerHTML=ico("back");bk.onclick=()=>window.show(prev||"find");top.append(bk)}
  if(own){const pb=mk("button","stpb");pb.innerHTML=ico("stplus");pb.onclick=rlUpload;top.append(pb)}{const sp=mk("span",null,(u&&u.username)||nm(u));if(isV(uid))sp.append(VB(18));sp.append(PB(uid));top.append(sp)}if(own){const mb=mk("button","mb");mb.id="mb";mb.type="button";mb.setAttribute("aria-label","menu");mb.innerHTML=ico("menu");mb.style.marginLeft="auto";mb.onclick=()=>window.menu(!dr.classList.contains("o"));top.append(mb)}box.append(top);
  const card=mk("div","pcard pcol"),ban=mk("div","pban");
@@ -2381,7 +2381,7 @@ function prof(box,u,uid,own){box.innerHTML="";const top=mk("div","hd");
   if(own){const e=mk("button",null,T.edt);e.onclick=()=>window.show("edit");const h=mk("button",null,T.shr);h.onclick=share;pr.append(e,h);}
   else{const f=mk("button",isf?"":"pri",isf?T.fwd:T.flw),r=doc(db,"follows",me.uid+"_"+uid);f.onclick=()=>(isf?deleteDoc(r):setDoc(r,{a:me.uid,b:uid,ts:serverTimestamp()})).catch(e=>alert(e.message));
    const m=mk("button",null,T.msgB);m.onclick=()=>{room=[me.uid,uid].sort().join("_");window.show("chat")};pr.append(f,m);const mo=mk("button","kp-more","⋯");mo.type="button";mo.setAttribute("aria-label","more");mo.onclick=()=>kpUserMenu(uid,u);pr.append(mo)}})}
-function openU(id){if(me&&id==me.uid)return window.show("me");vu=id;window.show("user")}
+window.kdOpenU=id=>openU(id);function openU(id){if(me&&id==me.uid)return window.show("me");vu=id;window.show("user")}
 window.R.me=()=>{const b=E("c-me");if(!me){login(b);return}if((MY.learned||0)!=window.st.dn.length)setDoc(doc(db,"users",me.uid),{learned:window.st.dn.length},{merge:true}).catch(()=>{});prof(b,MY,me.uid,true)};
 window.R.user=()=>{const b=E("c-user");if(!me){login(b);return}if(!UM[vu]){b.innerHTML='<div class="kdm"><i class="kdsp"></i></div>';const id=vu,r=doc(db,"users",id),put=d=>{if(d.exists()){UM[id]=d.data();if(window.curV=="user"&&vu==id)window.R.user()}};getDocFromCache(r).then(put).catch(()=>{}).then(()=>getDoc(r)).then(put).catch(()=>{});return}prof(b,UM[vu],vu,false)};
 window.R.edit=()=>{const b=E("c-edit");if(!me){login(b);return}b.innerHTML="";
@@ -6236,5 +6236,5 @@ var w=document.querySelector("#v-set .wrap");if(!w)return;
  b.onclick=function(e){var i=[].indexOf.call(b.children,e.target);if(i<0)return;off=!!i;try{localStorage.setItem(c[0],off?"0":"1")}catch(x){}paint()};
  document.addEventListener("click",function(){setTimeout(paint,0)});paint()})
 })();</script>
-<script src="games.js" defer></script>
+<script src="games.js" defer></script><script src="elo.js" defer></script>
 </body></html>

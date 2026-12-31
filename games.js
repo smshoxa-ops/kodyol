@@ -61,9 +61,10 @@ function save(pts,xp,extra,label){if(data.guest){var up=rank(data.rp+pts)>rank(d
 function map(){close();window.show("fold")}
 function open(id){({rank:ranking,spin:spin,mem:memory,speed:speed,stat:stats,flip:flip,quiz:function(){quiz("Brain Quiz",Q)},tf:function(){quiz("True or False",TF.map(function(x){return[x[0],x[1]?1:0]}))},miss:missions,ach:awards,chest:chest,map:map})[id]()}
 function map(){close();window.show("fold")}
-function open(id){({rank:ranking,spin:spin,cases:chest,miss:missions,ach:awards,mini:mini,mem:memory,speed:speed,flip:flip,stat:stats,map:map,quiz:function(){quiz("Brain Quiz",Q)},tf:function(){quiz("True or False",TF.map(function(x){return[x[0],x[1]?1:0]}))}})[id]()}
+function open(id){({rank:ranking,spin:spin,elo:function(){window.kdElo.board()},cases:chest,miss:missions,ach:awards,mini:mini,mem:memory,speed:speed,flip:flip,stat:stats,map:map,quiz:function(){quiz("Brain Quiz",Q)},tf:function(){quiz("True or False",TF.map(function(x){return[x[0],x[1]?1:0]}))}})[id]()}
 function bind(){box.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){open(b.dataset.g)}})}
-var G3=[["mem","🃏","Memory","до 20","#73c8ff"],["speed","⚡","Speed Test","до 20","#2b2140"],["quiz","🧠","Brain Quiz","до 20","#c9a2ff"],["tf","⚖️","True/False","до 20","#6fe3d6"],["flip","✌️","Lucky Flip","до 30","#ffb16b"]];
+window.kdQA={get Q(){return Q},get TF(){return TF}};
+ var G3=[["mem","🃏","Memory","до 20","#73c8ff"],["speed","⚡","Speed Test","до 20","#2b2140"],["quiz","🧠","Brain Quiz","до 20","#c9a2ff"],["tf","⚖️","True/False","до 20","#6fe3d6"],["flip","✌️","Lucky Flip","до 30","#ffb16b"]];
 function tile(o){return'<button class="hb-o" data-g="'+o[0]+'"><i style="background:'+o[4]+'">'+o[1]+'</i><span>'+o[2]+'</span><b>💎 '+o[3]+'</b></button>'}
 function mini(){screen("Mini Games",'<div class="hb-offers" style="flex-wrap:wrap">'+G3.map(tile).join("")+'</div>');box.classList.add("kgm");bind()}
 function hub(){var i=rank(data.rp),spun=Date.now()-(data.spinAt&&data.spinAt.toMillis?data.spinAt.toMillis():data.spinAt||0)<864e5,base=data.missDay===today()?data.base:null,
@@ -72,7 +73,8 @@ function hub(){var i=rank(data.rp),spun=Date.now()-(data.spinAt&&data.spinAt.toM
  screen("Игровой центр",'<div class="hb-top">'+card("rank","hb-rank","Ranking","⭐ "+data.rp+" очков",'<span class="hb-cup"><em>🏆</em><u>'+R[i]+'</u></span>')+card("cases","hb-pink","Cases","Награды раз в сутки",'<em>🎁</em>')+card("spin","hb-green","Lucky Spin","Осталось: "+(spun?0:1)+"/1",'<s></s>')+'</div>'
  +'<h3>Daily Tasks</h3><button class="hb-task" data-g="miss"><b>'+n+'<small>/3</small></b><span class="hb-line"><i style="width:'+Math.max(8,n*33.4)+'%"></i></span><em>💵</em><span class="hb-arr">➜</span></button>'
  +'<h3>Mini Games<button data-g="mini">See All</button></h3><div class="hb-offers">'+G3.map(tile).join("")+'</div>'
- +'<button class="hb-row" data-g="ach"><i>🏅</i><span>Achievements</span><em>➜</em></button>'
+ +'<button class="hb-row" data-g="elo"><i>⚔️</i><span>Рейтинг ELO</span><em>➜</em></button>'
+  +'<button class="hb-row" data-g="ach"><i>🏅</i><span>Achievements</span><em>➜</em></button>'
  +(data.guest?'<p>'+(data.err?'Данные не загрузились ('+esc(data.err)+'). Очки сейчас не сохраняются.':'Гостевой режим: очки не сохраняются. Войдите в аккаунт.')+'</p>':'')+'<button class="hb-start" data-g="map">▶ START</button>',close);box.classList.add("kgm");bind()}
 function ranking(){if(data.guest)return screen("Ranking",'<div class="kg-box">Рейтинг доступен после входа и загрузки данных.</div>');screen("Ranking",'<div class="kg-box" id="kgL">Загружаю…</div><div class="kg-box"><b>Моя история</b>'+(data.hist.map(function(h){return'<div class="kg-row">'+esc(h)+'</div>'}).join("")||"<p>Сыграйте, чтобы получить первые очки.</p>")+'</div>');
  var G=window.KG,el=box.querySelector("#kgL");G.getDocs(G.query(G.collection(G.db,"games"),G.orderBy("rp","desc"),G.limit(20))).then(function(q){el.innerHTML=q.docs.map(function(d,n){var x=d.data();return'<div class="kg-row"><span>'+(n+1)+". "+esc(x.name)+'</span><b style="color:'+C[rank(x.rp)]+'">'+x.rp+'</b></div>'}).join("")||"Пока никого нет."}).catch(function(){el.textContent="Таблица не загрузилась. Откройте ещё раз."})}
