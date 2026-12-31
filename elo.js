@@ -4,8 +4,9 @@ var COL=[["#777","#333"],["#ffc08a","#8a4a1c"],["#fff","#7d879c"],["#fff09a","#b
 var SH=["M50 8a42 42 0 1 1-.1 0Z","M50 6a44 44 0 1 1-.1 0Z","M50 4 90 27V73L50 96 10 73V27Z","M50 4 95 36 81 92H19L5 36Z","M50 2 63 22 94 18 82 50 94 82 63 78 50 98 37 78 6 82 18 50 6 18 37 22Z","M22 10H78L98 38 50 98 2 38Z","M50 2 66 18 98 8 88 52 72 82 50 98 28 82 12 52 2 8 34 18Z","M50 0 62 16 80 4 79 24 100 20 88 44 98 62 78 66 74 88 60 82 50 100 40 82 26 88 22 66 2 62 12 44 0 20 21 24 20 4 38 16Z"];
 var LOGO="M27 62C23 46 28 36 31 27Q38 31 41 37Q46 27 52 22Q56 31 59 37Q64 32 70 29C76 40 78 52 73 63C68 75 32 76 27 62Z";
 var uid=0;
-function idx(e){return Math.min(7,1+Math.max(0,Math.floor(((e||1000)-1000)/200)))}
-function low(i){return 1000+(i-1)*200}
+var PER=25; /* ELO за каждый пройденный урок, один раз */
+function idx(e){return Math.min(7,1+Math.max(0,Math.floor((e||0)/200)))}
+function low(i){return (i-1)*200}
 function badge(i,s){var id="el"+(++uid),c=COL[i];return'<svg viewBox="-4 -4 108 112" width="'+s+'" height="'+s+'" role="img" aria-label="'+N[i]+'"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+c[0]+'"/><stop offset=".55" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[0]+'"/></linearGradient></defs><path d="'+SH[i]+'" fill="#000" opacity=".45" transform="translate(0 5)"/><path d="'+SH[i]+'" fill="url(#'+id+')" stroke="'+c[0]+'" stroke-width="2" stroke-linejoin="round"/><path d="'+SH[i]+'" fill="#140a22" stroke="'+c[0]+'" stroke-width="1.5" transform="translate(13 13) scale(.74)"/><path d="'+LOGO+'" fill="url(#'+id+')" stroke="#fff" stroke-opacity=".6"/><ellipse cx="43" cy="55" rx="4" ry="6.5" fill="#140a22"/><ellipse cx="57" cy="55" rx="4" ry="6.5" fill="#140a22"/>'+Array.from({length:Math.min(i,4)},function(_,k){return'<circle cx="'+(50+(k-(Math.min(i,4)-1)/2)*9)+'" cy="81" r="2.8" fill="'+c[0]+'"/>'}).join("")+(i>5?'<path d="M50 6l5 8-5 8-5-8Z" fill="#fff"/>':'')+'</svg>'}
 var css=`#elo{--b:#000;--c:#17171d;--t:#fff;position:fixed;inset:0;z-index:210;overflow:auto;background:var(--b);color:var(--t);font-family:system-ui;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 40px}
 :root[data-theme=light] #elo{--b:#fff;--c:#f2eef7;--t:#1a0a24}@media(prefers-color-scheme:light){:root:not([data-theme=dark]) #elo{--b:#fff;--c:#f2eef7;--t:#1a0a24}}
@@ -62,7 +63,7 @@ var css=`#elo{--b:#000;--c:#17171d;--t:#fff;position:fixed;inset:0;z-index:210;o
 .pid b{white-space:normal}
 .est{max-width:560px;margin:14px auto;animation:elin .4s}.est .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .est .g>div,.gc{padding:14px;border-radius:18px;border:1px solid #8b3dff44;background:linear-gradient(135deg,#8b3dff1f,#8b3dff08)}.est b{display:block;font-size:22px}.est span{font-size:12px;opacity:.65}.est em{font-style:normal;color:#35d07f}.est s{text-decoration:none;color:#ff5c7a}
-.gc{margin-top:8px}.gc>b{color:#35d07f}.gc>b.dn{color:#ff5c7a}.ch{display:block;width:100%;height:150px;margin-top:8px}.ch .ln{fill:none;stroke:#c66bff;stroke-width:3;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px #b44cff);animation:chd 1.2s ease-out}@keyframes chd{from{opacity:0}}
+.gc{margin-top:8px}.gc>b{color:var(--t,inherit)}.gc>b.dn{color:#ff5c7a}.ch{display:block;width:100%;height:150px;margin-top:8px}.ch .ln{fill:none;stroke:#ff6a1f;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px #ff6a1f)}@keyframes chd{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.pelo:after,.est,.est *{animation:none!important}}
 @media(prefers-reduced-motion:reduce){#elo *,.elc *{animation:none!important}}`;
 document.head.insertAdjacentHTML("beforeend","<style>"+css+"</style>");
@@ -94,7 +95,7 @@ function board(tab){if(tab!=="rp")return ranks();tab="rp";var rp=tab==="rp",unit
   function rank(x,s){return rp?'':badge(idx(x.elo,x.games),s)}
   var top=[1,0,2].map(function(n){var x=l[n],v=!x?'—':rp?x.rp:x.games>=5?x.elo:x.games+"/5",lb=rp?"Очки":x&&x.games>=5?"ELO":"Калибровка";return'<button class="p'+(n+1)+'"'+(x?' data-u="'+esc(x.id)+'"':' disabled')+'><span class="elw">'+(n?'':'<svg class="crown" viewBox="0 0 40 30" width="44"><path d="M3 27L1 6l11 9L20 1l8 14 11-9-2 21Z" fill="#ffd23f" stroke="#f29d00" stroke-width="2" stroke-linejoin="round"/></svg>')+(x?av(x):'<span class="elav">?</span>')+(n&&x?'<u>★</u>':'')+'</span><b>'+(x?who(x):'Свободно')+'</b><span class="eld"><span class="elpts">'+lb+'</span><small>'+v+'</small><em>'+(n+1)+'</em></span></button>'}).join("");
   var rows=l.slice(3).map(function(x,n){return'<button class="elr" data-u="'+esc(x.id)+'" style="animation-delay:'+(.3+Math.min(n,8)*.06)+'s"><span>'+(n+4)+'</span>'+av(x)+'<b>'+who(x)+'<small>'+pts(x)+'</small></b>'+rank(x,32)+'<span class="elgo">Профиль</span></button>'}).join("");
-  show('<div class="elp">'+top+'</div><div class="sheet"><button class="aim" aria-label="Найти меня">◎</button>'+rows+(rp?'<h3>Моя история</h3>'+(r[1].length?r[1].map(function(h){return'<div class="elr">'+esc(h)+'</div>'}).join(""):'<p>Пока пусто.</p>'):'<button class="elbtn">⚔ Рейтинговый матч</button>')+'</div>');
+  show('<div class="elp">'+top+'</div><div class="sheet"><button class="aim" aria-label="Найти меня">◎</button>'+rows+(rp?'<h3>Моя история</h3>'+(r[1].length?r[1].map(function(h){return'<div class="elr">'+esc(h)+'</div>'}).join(""):'<p>Пока пусто.</p>'):'<button class="elbtn">⚔ Матч-викторина</button>')+'</div>');
   box.querySelector(".aim").onclick=function(){var i=l.findIndex(function(x){return x.id===me().uid}),el=i<3?box:box.querySelectorAll(".sheet [data-u]")[i-3];if(i<3)box.scrollTo({top:0,behavior:"smooth"});else if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.animate([{background:"#8b3dff55"},{background:"transparent"}],1500)}};
   var m=box.querySelector(".elbtn");if(m)m.onclick=play;
   box.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){close();var k=document.getElementById("kgB");if(k)k.click();window.kdOpenU&&window.kdOpenU(b.dataset.u)}})
@@ -105,12 +106,10 @@ function ranks(){
  function show(h){screen("Ранги",head+h);box.className="rk";box.querySelector("[data-t=rp]").onclick=function(){board("rp")}}
  if(!me())return show('<p>Войдите в аккаунт, чтобы видеть рейтинг.</p>');
  show('<p>Загружаю…</p>');var at=page,g=G(),uid=me().uid;
- Promise.all([g.getDocs(g.query(g.collection(g.db,"elo"),g.orderBy("elo","desc"),g.limit(1000))),g.getDocs(g.query(g.collection(g.db,"users"),g.limit(1000))),g.getDoc(ref(uid))]).then(function(r){
-  var m={};r[1].docs.forEach(function(d){m[d.id]=Object.assign({},d.data(),{id:d.id,elo:1000})});
-  var miss=[];r[0].docs.forEach(function(d){if(m[d.id])m[d.id].elo=d.data().elo;else miss.push(d)});
-  return Promise.all(miss.slice(0,100).map(function(d){return g.getDoc(g.doc(g.db,"users",d.id)).then(function(u){if(u.exists())m[d.id]=Object.assign({},u.data(),{id:d.id,elo:d.data().elo})})})).then(function(){
-   if(at!=page)return;
-   var all=Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.elo-a.elo}),my=r[2].exists()?r[2].data().elo:1000,mine=idx(my),sel=mine;
+ g.getDocs(g.query(g.collection(g.db,"users"),g.limit(1000))).then(function(r){
+  var m={};r.docs.forEach(function(d){var x=d.data();m[d.id]=Object.assign({},x,{id:d.id,elo:(x.lessons||0)*PER})});
+  var my=window.kdApi.stats().n*PER;if(m[uid])m[uid].elo=my;
+   var all=Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.elo-a.elo}),mine=idx(my),sel=mine;
    var tiles=N.slice(1).map(function(n,k){var i=k+1;return'<button class="rt'+(i===mine?' me':'')+(i>mine?' lk':'')+'" data-i="'+i+'" style="--rc:'+COL[i][1]+'">'+badge(i,78)+(i>mine?'<u>🔒</u>':'')+'<span>'+n+'</span></button>'}).join("");
    show('<div class="rs">'+tiles+'</div><div class="rbody"></div><button class="elbtn">⚔ Рейтинговый матч</button>');
    var strip=box.querySelector(".rs"),body=box.querySelector(".rbody");
@@ -124,7 +123,7 @@ function ranks(){
     body.style.setProperty("--rc",COL[i][1]);
     body.innerHTML='<h2>'+N[i]+'</h2><p class="rr">'+(i<7?lo+"–"+(lo+199):"от "+lo)+' ELO, игроков: '+list.length+'</p><p class="ri">'+info+'</p><div class="need">'+need+'</div><div class="pods">'+pod+'</div>'+rows;
     body.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){close();var k=document.getElementById("kgB");if(k)k.click();window.kdOpenU&&window.kdOpenU(b.dataset.u)}})}
-   strip.querySelectorAll(".rt").forEach(function(b){b.onclick=function(){pick(+b.dataset.i,true)}});pick(mine)})
+   strip.querySelectorAll(".rt").forEach(function(b){b.onclick=function(){pick(+b.dataset.i,true)}});pick(mine)
  }).catch(function(){if(at==page)show('<p>Не удалось загрузить. Проверьте интернет и правила базы.</p>')})}
 /* матч: при старте сразу записывается поражение, результат заменяет его один раз */
 /* если новые правила ещё не опубликованы, матч сохраняется без истории */
@@ -139,23 +138,21 @@ function ask(r,base,games){var A=window.kdQA,l=A.Q.map(function(x){return[x[0],x
 function finish(r,base,games,ok){screen("Матч",'<p>Сохраняю результат…</p>');
  var par=.5+Math.min(.4,Math.max(0,base-1000)/3000),nw=Math.max(1000,base+Math.round(32*(ok/l10-par)));
  save(function(withH){return tx(function(t){return t.get(r).then(function(s){var d=s.data();if(!d.open)throw 0;var n={elo:nw,open:false};if(withH)n.h=(d.h||[]).slice(0,-1).concat({e:nw,d:nw-base,c:ok});t.update(r,n)})})}).then(function(){
-  var a=idx(base,games),z=idx(nw,games+1);
-  screen("Итог",'<div class="elc">'+badge(z,120)+'<h3>'+ok+'/10</h3><p>'+nw+' ELO ('+(nw>=base?'+':'')+(nw-base)+')'+'</p></div><button class="elbtn">К рейтингу</button>');
-  box.querySelector(".elbtn").onclick=board;if(z>a)rankUp(a,z,nw)
+  screen("Итог",'<div class="elc">'+'<h3>'+ok+'/10</h3><p>'+nw+' очков матча ('+(nw>=base?'+':'')+(nw-base)+')'+'</p></div><button class="elbtn">К рейтингу</button>');
+  box.querySelector(".elbtn").onclick=ranks
  }).catch(function(){screen("Матч",'<p>Результат не сохранён.</p><button class="elbtn">Повторить</button>');box.querySelector(".elbtn").onclick=function(){finish(r,base,games,ok)}})}
 var l10=10;
-function chart(h){if(!h.length)return'<p>График появится после первого матча.</p>';
- var v=[h[0].e-h[0].d].concat(h.map(function(x){return x.e})),mn=Math.min.apply(0,v),mx=Math.max.apply(0,v),p=v.map(function(y,i){return[(i*300/(v.length-1)).toFixed(1),(100-(mx>mn?(y-mn)/(mx-mn):.5)*90).toFixed(1)]});
- var d="M"+p.map(function(q){return q.join(",")}).join("L"),id="cg"+(++uid);
- return'<svg class="ch" viewBox="0 -4 300 114" preserveAspectRatio="none" role="img" aria-label="График ELO"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b44cff" stop-opacity=".45"/><stop offset="1" stop-color="#b44cff" stop-opacity="0"/></linearGradient></defs><path d="'+d+'L300,110L0,110Z" fill="url(#'+id+')"/><path class="ln" d="'+d+'" pathLength="1"/></svg>'}
-function card(host,id,own){if(!G()||!me())return;G().getDoc(ref(id)).then(function(s){if(!host.isConnected)return;var d=s.data()||{elo:1000,games:0},i=idx(d.elo),h=d.h||[];
- var pid=host.querySelector(".pid");if(pid){var o=pid.querySelector(".pelo");if(o)o.remove();var c=document.createElement("button");c.className="pelo";c.style.setProperty("--rc",COL[i][1]);c.style.setProperty("--r1",COL[i][0]);c.setAttribute("aria-label",N[i]+", "+d.elo+" ELO");c.innerHTML='<span class="pk"><em></em><i>'+badge(i,24)+'</i></span><b>'+num(d.elo)+'</b>';c.onclick=ranks;pid.append(c);
- /* место в общем рейтинге, только для тех, кто уже играл */
- if(s.exists())G().getDocs(G().query(G().collection(G().db,"elo"),G().orderBy("elo","desc"),G().limit(1000))).then(function(q){var n=q.docs.filter(function(x){return x.data().elo>d.elo}).length+1;c.querySelector("em").textContent="#"+n}).catch(function(){})}
- var w=h.filter(function(x){return x.d>0}).length,l=h.length-w,cor=h.reduce(function(a,x){return a+x.c},0),bad=h.length*10-cor,ch=h.length?h[h.length-1].e-(h[0].e-h[0].d):0;
+function chart(n){
+ var v=[0];for(var k=1;k<=n;k++)v.push(k*PER);if(!n)v.push(0);
+ var mx=Math.max(200,n*PER),d="M"+v.map(function(y,i){return(i*300/(v.length-1)).toFixed(1)+","+(100-y/mx*90).toFixed(1)}).join("L"),id="cg"+(++uid);
+ return'<svg class="ch" viewBox="0 -4 300 114" preserveAspectRatio="none" role="img" aria-label="График ELO"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff6a1f" stop-opacity=".5"/><stop offset="1" stop-color="#ff6a1f" stop-opacity="0"/></linearGradient></defs><path d="'+d+'L300,110L0,110Z" fill="url(#'+id+')"/><path class="ln" d="'+d+'"/></svg>'}
+function card(host,id,own){if(!G()||!me()||!window.kdApi)return;G().getDoc(G().doc(G().db,"users",id)).then(function(s){if(!host.isConnected)return;
+ var st=own?window.kdApi.stats():{n:(s.data()||{}).lessons||0},elo=st.n*PER,i=idx(elo);
+ var pid=host.querySelector(".pid");if(pid){var o=pid.querySelector(".pelo");if(o)o.remove();var c=document.createElement("button");c.className="pelo";c.style.setProperty("--rc",COL[i][1]);c.style.setProperty("--r1",COL[i][0]);c.setAttribute("aria-label",N[i]+", "+elo+" ELO");c.innerHTML='<span class="pk"><em></em><i>'+badge(i,24)+'</i></span><b>'+num(elo)+'</b>';c.onclick=ranks;pid.append(c)}
  function tile(v,t){return'<div><b>'+v+'</b><span>'+t+'</span></div>'}
+ var tiles=tile(st.n,"Пройдено уроков")+tile(N[i],"Ранг")+(own?tile(num(st.xp),"Всего XP")+tile(st.stars,"Звёзд за уроки"):'');
  var el=document.createElement("div");el.className="est";
- el.innerHTML='<div class="g">'+tile(d.games||0,"Матчи")+tile(h.length?'<em>'+w+' W</em> / <s>'+l+' L</s>':'—',"Победы и поражения")+tile(h.length?(cor/Math.max(1,bad)).toFixed(2):'—',"Верные / ошибки")+tile(h.length?(cor/h.length).toFixed(1):'—',"Верных за матч")+'</div><div class="gc"><b class="'+(ch<0?'dn':'')+'">'+(ch>0?'+':'')+ch+'</b><span>Изменение ELO'+(h.length?', матчей: '+h.length:'')+'</span>'+chart(h)+'</div>'+(own?'<button class="elbtn">Рейтинг и матчи</button>':'');
+ el.innerHTML='<div class="g">'+tiles+'</div><div class="gc"><b>'+(elo?'+':'')+elo+'</b><span>Изменение ELO'+(i<7?', до '+N[i+1]+': '+(low(i+1)-elo):'')+'</span>'+chart(st.n)+'</div>'+(own?'<button class="elbtn">Ранги и рейтинг</button>':'');
  var old=host.querySelector(".est");if(old)old.remove();var pc=host.querySelector(".pcard");pc?pc.after(el):host.append(el);if(own)el.querySelector(".elbtn").onclick=ranks}).catch(function(){})}
 function sound(big){try{var C=new(window.AudioContext||window.webkitAudioContext)();
  function tone(f,to,at,d,type,v){var o=C.createOscillator(),g=C.createGain(),t=C.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(C.destination);o.start(t);o.stop(t+d)}

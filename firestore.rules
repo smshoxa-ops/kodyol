@@ -99,7 +99,9 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name','nl','username','bio','photo','banner','learned','ts'])
+        && request.resource.data.keys().hasOnly(['name','nl','username','bio','photo','banner','learned','ts','lessons'])
+        && request.resource.data.get('lessons', 0) is int
+        && request.resource.data.get('lessons', 0) >= 0 && request.resource.data.get('lessons', 0) <= 100
         && request.resource.data.name is string && request.resource.data.name.size() <= 30
         && request.resource.data.username is string
         && request.resource.data.username.matches('^[a-z0-9._]{3,20}$')
