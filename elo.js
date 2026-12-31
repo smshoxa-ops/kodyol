@@ -10,8 +10,13 @@ var css=`#elo{--b:#000;--c:#17171d;--t:#fff;position:fixed;inset:0;z-index:210;o
 :root[data-theme=light] #elo{--b:#fff;--c:#f2eef7;--t:#1a0a24}@media(prefers-color-scheme:light){:root:not([data-theme=dark]) #elo{--b:#fff;--c:#f2eef7;--t:#1a0a24}}
 #elo>div{max-width:440px;margin:auto}#elo button,.elc button{border:0;font:inherit;color:inherit;cursor:pointer}
 .elh{display:flex;gap:12px;align-items:center;font-weight:900;font-size:22px}.elh button{width:44px;height:44px;border-radius:14px;background:var(--c)}
-.elp{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin:22px 0}.elp button{background:linear-gradient(var(--m),var(--c) 85%);border-radius:24px;padding:12px 4px;min-width:0;text-align:center;animation:elin .45s backwards}.elp b,.elr b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.elp .p1{--m:#c99a00;min-height:235px}.elp .p2{--m:#7d879c;min-height:200px;animation-delay:.1s}.elp .p3{--m:#9a5524;min-height:180px;animation-delay:.18s}
+.elt{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:18px 0 0;padding:4px;border-radius:30px;background:var(--c)}.elt i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:26px;background:linear-gradient(90deg,#8b3dff,#ff5fc8)}.elt.r i{left:50%;animation:elr .3s}.elt:not(.r) i{animation:ell .3s}#elo .elt button{position:relative;background:none;padding:11px;font-weight:800}
+@keyframes elr{from{left:4px}}@keyframes ell{from{left:50%}}
+.elp{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:6px;margin:34px 0 18px;background:radial-gradient(ellipse at 50% 30%,#8b3dff55,transparent 70%)}#elo .elp button{background:none;padding:0;min-width:0;text-align:center}.elp b,.elr b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.elw{display:block;position:relative;animation:elin .5s .35s backwards}.crown{display:block;font-size:30px;animation:elcr 2s ease-in-out infinite}@keyframes elcr{50%{translate:0 -6px}}
+.elpts{display:inline-block;margin:5px 0 9px;padding:3px 10px;border-radius:14px;background:#ffd23f;color:#2a1600;font-size:13px;font-weight:800}
+.eld{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:20px 20px 6px 6px;background:linear-gradient(#a855f7,#8b3dff22);color:#fff;transform-origin:bottom;animation:elup .6s cubic-bezier(.2,.9,.3,1.2) backwards}.eld em{font:900 italic 60px system-ui;text-shadow:0 4px 0 #0004}.p1 .eld{height:170px;background:linear-gradient(#ff5fc8,#8b3dff33)}.p2 .eld{height:128px;animation-delay:.12s}.p3 .eld{height:104px;animation-delay:.22s}@keyframes elup{from{transform:scaleY(0)}}
+.elr{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin-top:9px;padding:10px 12px;border-radius:20px;background:var(--c);text-align:left;animation:elin .35s backwards}.elr .elav{width:42px;height:42px;border:0;flex:none}.elr b{flex:1;min-width:0}.elr small{display:block;opacity:.65;font-weight:500}.elgo{background:#6d5dfc;color:#fff;border-radius:16px;padding:6px 12px;font-size:12px;font-weight:800}
 .elav{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#7b2fd0 center/cover;color:#fff;font-weight:900;border:3px solid #fff}.p1 .elav{width:88px;height:88px;border-color:#ffd23f;box-shadow:0 0 24px #ffd23f}
 .elr{display:flex;align-items:center;gap:10px;width:100%;margin-top:9px;padding:10px 12px;border-radius:20px;background:var(--c);text-align:left;animation:elin .35s backwards}.elr .elav{width:42px;height:42px;border:0;flex:none}.elr b{flex:1}
 .elbtn{display:block;width:100%;margin-top:14px;padding:15px;border-radius:18px;background:#8b3dff!important;color:#fff!important;font-weight:900!important}
@@ -31,17 +36,24 @@ var box,page=0;
 function screen(t,h,back){page++;if(!box){box=document.createElement("div");box.id="elo";document.body.appendChild(box)}box.innerHTML='<div><div class="elh"><button aria-label="Назад">←</button>'+t+'</div>'+h+'</div>';box.scrollTop=0;box.querySelector("button").onclick=back||close}
 function close(){page++;if(box)box.remove();box=null}
 function av(u){var p=/^(https:|data:image\/)[^'"()\s\\]+$/.test(u.photo||"")?u.photo:"";return'<span class="elav"'+(p?' style="background-image:url(\''+p+'\')">':'>'+esc((u.name||"?")[0]))+'</span>'}
-function board(){screen("Рейтинг ELO",'<p>Загружаю…</p>');var at=page,g=G();
- g.getDocs(g.query(g.collection(g.db,"elo"),g.orderBy("elo","desc"),g.limit(100))).then(function(q){
-  var l=q.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(x){return x.games>=5}).slice(0,50);
-  return Promise.all(l.map(function(x){return g.getDoc(g.doc(g.db,"users",x.id)).then(function(s){return Object.assign(x,s.data()||{})}).catch(function(){return x})}))}).then(function(l){
-  if(at!=page)return;
-  function who(x){return esc(x.name||x.username||"Игрок")}
-  var top=[1,0,2].map(function(n){var x=l[n];return x?'<button class="p'+(n+1)+'" data-u="'+esc(x.id)+'">'+(n?'':'👑<br>')+av(x)+'<b>'+who(x)+'</b>'+badge(idx(x.elo,x.games),44)+'<b>'+x.elo+' ELO</b><small>'+(n+1)+' место</small></button>':'<span></span>'}).join("");
-  screen("Рейтинг ELO",(l.length?'<div class="elp">'+top+'</div>':'<p>Пока никто не прошёл калибровку. Сыграйте 5 матчей.</p>')+l.slice(3).map(function(x,n){return'<button class="elr" data-u="'+esc(x.id)+'" style="animation-delay:'+Math.min(n,8)*.05+'s"><span>'+(n+4)+'</span>'+av(x)+'<b>'+who(x)+'</b>'+badge(idx(x.elo,x.games),34)+'<span>'+x.elo+'</span></button>'}).join("")+'<button class="elbtn">⚔ Рейтинговый матч</button>');
-  box.querySelector(".elbtn").onclick=play;
+function board(tab){tab=tab==="rp"?"rp":"elo";var rp=tab==="rp",unit=rp?" очков":" ELO";
+ var head='<div class="elt'+(rp?'':' r')+'"><i></i><button data-t="rp">Очки</button><button data-t="elo">ELO</button></div>';
+ function show(h){screen("Рейтинг",head+h);box.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){if(b.dataset.t!==tab)board(b.dataset.t)}})}
+ if(!me())return show('<p>Войдите в аккаунт, чтобы видеть рейтинг.</p>');
+ show('<p>Загружаю…</p>');var at=page,g=G(),col=rp?"games":"elo",key=rp?"rp":"elo";
+ var hist=rp?g.getDoc(g.doc(g.db,"games",me().uid)).then(function(s){return(s.data()||{}).hist||[]}).catch(function(){return[]}):Promise.resolve([]);
+ g.getDocs(g.query(g.collection(g.db,col),g.orderBy(key,"desc"),g.limit(rp?50:100))).then(function(q){
+  var l=q.docs.map(function(d){return Object.assign({},d.data(),{id:d.id})}).filter(function(x){return rp||x.games>=5}).slice(0,50);
+  return Promise.all([Promise.all(l.map(function(x){return g.getDoc(g.doc(g.db,"users",x.id)).then(function(s){return Object.assign(x,s.data()||{},{games:x.games})}).catch(function(){return x})})),hist])}).then(function(r){
+  if(at!=page)return;var l=r[0];
+  function who(x){return esc(x.name||x.username||"Игрок")+(x.id===me().uid?" (вы)":"")}
+  function rank(x,s){return rp?'':badge(idx(x.elo,x.games),s)}
+  var top=[1,0,2].map(function(n){var x=l[n];return'<button class="p'+(n+1)+'"'+(x?' data-u="'+esc(x.id)+'"':' disabled')+'><span class="elw">'+(n?'':'<span class="crown">👑</span>')+(x?av(x):'<span class="elav">?</span>')+'</span><b>'+(x?who(x):'Свободно')+'</b><span class="elpts">'+(x?x[key]+unit:'—')+'</span><span class="eld">'+(x?rank(x,38):'')+'<em>'+(n+1)+'</em></span></button>'}).join("");
+  var rows=l.slice(3).map(function(x,n){return'<button class="elr" data-u="'+esc(x.id)+'" style="animation-delay:'+(.3+Math.min(n,8)*.06)+'s"><span>'+(n+4)+'</span>'+av(x)+'<b>'+who(x)+'<small>'+x[key]+unit+'</small></b>'+rank(x,32)+'<span class="elgo">Профиль</span></button>'}).join("");
+  show('<div class="elp">'+top+'</div>'+rows+(rp?'<h3>Моя история</h3>'+(r[1].length?r[1].map(function(h){return'<div class="elr">'+esc(h)+'</div>'}).join(""):'<p>Пока пусто.</p>'):'<button class="elbtn">⚔ Рейтинговый матч</button>'));
+  var m=box.querySelector(".elbtn");if(m)m.onclick=play;
   box.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){close();var k=document.getElementById("kgB");if(k)k.click();window.kdOpenU&&window.kdOpenU(b.dataset.u)}})
- }).catch(function(){if(at==page)screen("Рейтинг ELO",'<p>Не удалось загрузить. Проверьте интернет и правила базы.</p>')})}
+ }).catch(function(){if(at==page)show('<p>Не удалось загрузить. Проверьте интернет'+(rp?'.':' и правила базы.')+'</p>')})}
 /* матч: при старте сразу записывается поражение, результат заменяет его один раз */
 function play(){if(!me())return screen("Матч",'<p>Войдите в аккаунт, чтобы играть на рейтинг.</p>');
  screen("Матч",'<p>10 вопросов. Если выйти до конца, засчитается поражение. Между матчами 1 минута.</p><button class="elbtn">Начать матч</button>');

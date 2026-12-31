@@ -61,7 +61,7 @@ function save(pts,xp,extra,label){if(data.guest){var up=rank(data.rp+pts)>rank(d
 function map(){close();window.show("fold")}
 function open(id){({rank:ranking,spin:spin,mem:memory,speed:speed,stat:stats,flip:flip,quiz:function(){quiz("Brain Quiz",Q)},tf:function(){quiz("True or False",TF.map(function(x){return[x[0],x[1]?1:0]}))},miss:missions,ach:awards,chest:chest,map:map})[id]()}
 function map(){close();window.show("fold")}
-function open(id){({rank:ranking,spin:spin,elo:function(){window.kdElo.board()},cases:chest,miss:missions,ach:awards,mini:mini,mem:memory,speed:speed,flip:flip,stat:stats,map:map,quiz:function(){quiz("Brain Quiz",Q)},tf:function(){quiz("True or False",TF.map(function(x){return[x[0],x[1]?1:0]}))}})[id]()}
+function open(id){({rank:function(){window.kdElo?window.kdElo.board("rp"):ranking()},spin:spin,elo:function(){window.kdElo.board()},cases:chest,miss:missions,ach:awards,mini:mini,mem:memory,speed:speed,flip:flip,stat:stats,map:map,quiz:function(){quiz("Brain Quiz",Q)},tf:function(){quiz("True or False",TF.map(function(x){return[x[0],x[1]?1:0]}))}})[id]()}
 function bind(){box.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){open(b.dataset.g)}})}
 window.kdQA={get Q(){return Q},get TF(){return TF}};
  var G3=[["mem","🃏","Memory","до 20","#73c8ff"],["speed","⚡","Speed Test","до 20","#2b2140"],["quiz","🧠","Brain Quiz","до 20","#c9a2ff"],["tf","⚖️","True/False","до 20","#6fe3d6"],["flip","✌️","Lucky Flip","до 30","#ffb16b"]];
