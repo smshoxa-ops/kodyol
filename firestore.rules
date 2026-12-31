@@ -620,6 +620,17 @@ service cloud.firestore {
       allow update: if false;
     }
     // Прогресс уроков (Duolingo-стиль): читает и пишет только сам владелец
+    match /activity/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['d','ev','dy','dn','qb','tk'])
+        && request.resource.data.d is map && request.resource.data.d.size() <= 4000
+        && request.resource.data.ev is list && request.resource.data.ev.size() <= 200
+        && request.resource.data.dy is list && request.resource.data.dy.size() <= 4000
+        && request.resource.data.dn is list && request.resource.data.dn.size() <= 2000
+        && request.resource.data.qb is map && request.resource.data.qb.size() <= 100
+        && request.resource.data.tk is map && request.resource.data.tk.size() <= 1000;
+    }
     match /progress/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid

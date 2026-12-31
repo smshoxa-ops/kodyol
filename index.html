@@ -1520,7 +1520,7 @@ R.quiz=function(){var c=$("c-quiz"),L=qL();c.innerHTML="";
   b.onclick=function(){qs(l)};c.appendChild(b)})};
 function qs(l){var c=$("c-quiz"),L=qL(),z=qBuild(l),n=0,ok=0;
  function go(){c.innerHTML="";
-  if(n>=z.length){var pc=Math.round(100*ok/z.length);st.qb[l]=Math.max(st.qb[l]||0,pc);save();
+  if(n>=z.length){var pc=Math.round(100*ok/z.length);st.qb[l]=Math.max(st.qb[l]||0,pc);save();window.kdLog&&kdLog("quiz",{l:l,p:pc});
    c.appendChild(mk("m bt",ico("flag")+" "+L.fin+": "+ok+"/"+z.length+" · "+pc+"%<br><span style='font-size:30px'>"+stars(pc)+"</span>"+bar(pc/100)));
    c.appendChild(bt(T.again,function(){qs(l)},"on"));
    var ls=CR[qCC].ls,nx=ls[ls.indexOf(l)+1];if(nx)c.appendChild(bt(L.nl,function(){qs(nx)}));
@@ -1639,7 +1639,7 @@ function tkF(k){return TK.filter(function(t){return CR[k].ls.indexOf(+t.split("|
 R.task=function(){var c=$("c-task"),h=hw();c.innerHTML="";
  if(!tcc){c.appendChild(bt("←",function(){show("home")}));pickF(c,function(k){return tkF(k).length+" "+h.z},function(k){tcc=k;R.task()});return}
  c.appendChild(bt("←",function(){tcc=null;R.task()}));c.appendChild(mk("m bt",ico("folder")+" "+esc(CR[tcc].n)));
- var a=tkF(tcc);c.insertAdjacentHTML("beforeend",a.length?a.map(function(t){var p=t.split("|");return '<div class="c" style="margin-bottom:12px"><span class="b">'+T.dars.replace("{n}",CR[tcc].ls.indexOf(+p[0])+1)+'</span><p>'+esc(p[1])+'</p><details><summary>'+T.sol+'</summary><pre>'+esc(p[2])+'</pre></details></div>'}).join(""):'<div class="empty">'+(CW[lang]||CW.en)[1]+'</div>')};
+ var a=tkF(tcc);c.insertAdjacentHTML("beforeend",a.length?a.map(function(t){var p=t.split("|");return '<div class="c" style="margin-bottom:12px"><span class="b">'+T.dars.replace("{n}",CR[tcc].ls.indexOf(+p[0])+1)+'</span><p>'+esc(p[1])+'</p><details><summary>'+T.sol+'</summary><pre>'+esc(p[2])+'</pre></details><button class="chip'+((st.tk||{})[tcc+":"+a.indexOf(t)]>0?' on':'')+'" data-tk="'+a.indexOf(t)+'" data-l="'+p[0]+'">✓</button></div>'}).join(""):'<div class="empty">'+(CW[lang]||CW.en)[1]+'</div>');c.querySelectorAll("[data-tk]").forEach(function(b){b.onclick=function(){var k=tcc+":"+b.dataset.tk;st.tk=st.tk||{};if(st.tk[k]>0)st.tk[k]=-Date.now();else{st.tk[k]=Date.now();window.kdLog&&kdLog("task",{l:+b.dataset.l})}b.classList.toggle("on");save();dispatchEvent(new Event("kd:act"))}})};
 R.home();
 </script><script>
 /* ===== Главный экран FION: интерактивная учебная панель ===== */
@@ -4318,7 +4318,7 @@ async function kpWipe(u){const uid=u.uid,uname=MY&&MY.username;
   for(const c of cs.docs){await run(()=>delAll(query(collection(db,"chats",c.id,"msgs"),where("uid","==",uid))));await run(()=>delAll(query(collection(db,"chats",c.id,"files"),where("uid","==",uid))));await run(()=>deleteDoc(c.ref))}});
  await run(()=>delAll(query(collection(db,"chats","general","msgs"),where("uid","==",uid))));
  await run(()=>delAll(query(collection(db,"chats","general","files"),where("uid","==",uid))));
- await run(()=>deleteDoc(doc(db,"presence",uid)));await run(()=>deleteDoc(doc(db,"fcm",uid)));await run(()=>deleteDoc(doc(db,"progress",uid)));await run(()=>deleteDoc(doc(db,"privacy",uid)));
+ await run(()=>deleteDoc(doc(db,"presence",uid)));await run(()=>deleteDoc(doc(db,"fcm",uid)));await run(()=>deleteDoc(doc(db,"progress",uid)));await run(()=>deleteDoc(doc(db,"activity",uid)));await run(()=>deleteDoc(doc(db,"privacy",uid)));
  if(uname)await run(()=>deleteDoc(doc(db,"usernames",uname)));
  await deleteDoc(doc(db,"users",uid))}
 function kpDelete(){const u=auth.currentUser;if(!me||!u)return;const pw=(u.providerData||[]).some(p=>p.providerId=="password");
@@ -5392,7 +5392,7 @@ function closeP(){var d=$("kdp");d.hidden=true;d.innerHTML="";document.body.styl
 function finish(){
  var L=t(),l=P.l,gain=reward(l),acc=P.answered?Math.round(100*P.ok/P.answered):100;
  if(isDone(l))gain=Math.max(5,Math.round(gain/2));
- S.done[l]=Math.max(S.done[l]||0,acc>=90?3:acc>=60?2:1);S.xp+=gain;save();
+ S.done[l]=Math.max(S.done[l]||0,acc>=90?3:acc>=60?2:1);S.xp+=gain;save();window.kdLog&&kdLog("lesson",{l:l,p:acc});
  try{cards(l).forEach(function(x){var i=D.indexOf(x);if(st.dn.indexOf(i)<0)st.dn.push(i)});if(window.save)window.save()}catch(e){}
  $("kpBar").style.width="100%";snd("win");vib([25,60,25,60,55]);
  $("kpBody").innerHTML='<div class="kp-end">'+mascot(140,"happy")+'<h2>'+esc(L.done)+'</h2><p class="sub">'+esc(L.doneS)+'</p><div class="kp-stats"><div class="kp-sc" style="--c:var(--y);--i:0"><small>'+esc(L.xp)+'</small><b id="cX">0</b></div><div class="kp-sc" style="--c:var(--g);--i:1"><small>'+esc(L.acc)+'</small><b id="cA">0%</b></div><div class="kp-sc" style="--c:var(--r);--i:2"><small>'+esc(L.hearts)+'</small><b>'+ei("heart",18)+' '+(P.hearts===Infinity?"∞":Math.max(0,P.hearts))+'</b></div></div>'+aiBox()+'</div>';
@@ -6239,4 +6239,103 @@ var w=document.querySelector("#v-set .wrap");if(!w)return;
  document.addEventListener("click",function(){setTimeout(paint,0)});paint()})
 })();</script>
 <script src="games.js?v=221" defer></script><script src="elo.js?v=228" defer></script>
+<style>
+#c-prog{--a:#8b5cf6;display:grid;gap:12px;grid-template-columns:repeat(12,minmax(0,1fr));color:#f4f2fa;font-variant-numeric:tabular-nums}
+#v-prog{background:#08070c;color:#f4f2fa}#v-prog .wrap{max-width:980px}
+.pd{grid-column:span 12;background:#141219;border:1px solid #ffffff12;border-radius:22px;padding:16px;min-width:0}
+.pd h3{margin:0 0 12px;font-size:15px;color:#f4f2fa;text-transform:none}.pd small{color:#9c97ad}.pd b.n{display:block;font-size:26px}
+.pk{grid-column:span 4}.ph{background:radial-gradient(120% 140% at 50% 0,#3b1d78,#141219 65%)}
+.pdhm{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:3px;overflow-x:auto;padding-bottom:6px}
+.pdhm i{display:block;width:11px!important;height:11px!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:3px;background:#24212e;cursor:pointer}.l1{background:#3d2b6b!important}.l2{background:#5b3ba8!important}.l3{background:#8b5cf6!important}.l4{background:#c4a8ff!important}
+.br{display:flex;align-items:flex-end;gap:3px;height:110px}.br i{flex:1;background:var(--a);border-radius:5px 5px 2px 2px;min-height:3px;transition:height .4s}
+.pdtb button{background:#211e2b;color:inherit;border:0;border-radius:99px;padding:7px 14px;margin:0 6px 10px 0;cursor:pointer}.pdtb .on{background:var(--a)}
+.pr1{display:flex;justify-content:space-between;gap:8px;margin:9px 0 5px}.tr1{height:7px;background:#24212e;border-radius:9px}.tr1 i{display:block;height:100%;border-radius:9px;background:var(--a)}
+.ac{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.ac div{padding:11px;border-radius:14px;background:#1b1823;opacity:.45}.ac .ok{opacity:1;background:#2a1d4d}
+@media(min-width:720px){.pk{grid-column:span 2}.half{grid-column:span 6}}
+</style><script>
+(function(){
+var X={ru:"Уроки|Курсы|Задания|Время|Дней с начала|Серия|Рекорд серии|Активных дней|Активность за год|Неделя|Месяц|Год|Курсы и направления|Уроки и тесты|Достижения и рекорды|Последние действия|Пока пусто. Пройдите урок или тест.|действий|мин|Урок|Тест|Задание|Запуск кода|Средний результат тестов|Лучший день|Первый урок|10 уроков|Серия 7 дней|Серия 30 дней|Тест на 100%|Первый курс",
+uz:"Darslar|Kurslar|Topshiriqlar|Vaqt|Boshlaganiga kun|Seriya|Eng uzun seriya|Faol kunlar|Yillik faollik|Hafta|Oy|Yil|Kurslar va yo'nalishlar|Darslar va testlar|Yutuqlar va rekordlar|So'nggi harakatlar|Hozircha bo'sh. Dars yoki test bajaring.|harakat|daq|Dars|Test|Topshiriq|Kod ishga tushirildi|Testlar o'rtacha natijasi|Eng faol kun|Birinchi dars|10 ta dars|7 kunlik seriya|30 kunlik seriya|Testda 100%|Birinchi kurs",
+en:"Lessons|Courses|Tasks|Time|Days since start|Streak|Best streak|Active days|Activity this year|Week|Month|Year|Courses and tracks|Lessons and quizzes|Achievements and records|Recent activity|Nothing yet. Finish a lesson or quiz.|actions|min|Lesson|Quiz|Task|Code run|Average quiz score|Best day|First lesson|10 lessons|7-day streak|30-day streak|100% quiz|First course"};
+var range=7;
+function duo(){try{return JSON.parse(localStorage.getItem("kd_duo"))||{}}catch(e){return{}}}
+function key(){return"kd_act_"+(duo().uid||"guest")}
+function act(){try{var a=JSON.parse(localStorage.getItem(key()));if(a&&a.d)return a}catch(e){}return{d:{},ev:[]}}
+function put(a){try{localStorage.setItem(key(),JSON.stringify(a))}catch(e){}}
+function day(a){var k=dk(new Date());return a.d[k]||(a.d[k]={n:0,s:0})}
+window.kdLog=function(t,o){var a=act();day(a).n++;o=o||{};o.t=t;o.at=Date.now();a.ev.unshift(o);a.ev.length=Math.min(a.ev.length,200);put(a);dispatchEvent(new Event("kd:act"))};
+var seen=Date.now();["pointerdown","keydown","scroll"].forEach(function(e){addEventListener(e,function(){seen=Date.now()},true)});
+setInterval(function(){var p=document.getElementById("kdp");if(document.hidden||Date.now()-seen>12e4)return;
+ if((p&&!p.hidden)||["quiz","flash","play","task","course","lessons"].indexOf(curV)>-1){var a=act();day(a).s+=15;put(a)}},15000);
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#rn")&&e.isTrusted)kdLog("code")});
+R.prog=function(){
+ var L=(X[lang]||X.en).split("|"),S=duo(),a=act(),done=S.done||{},qb=st.qb||{},tk=st.tk||{};
+ var all=[];Object.keys(CR).forEach(function(k){CR[k].ls.forEach(function(l){if(all.indexOf(l)<0&&D.some(function(x){return x.l==l}))all.push(l)})});
+ function isDone(l){var c=D.filter(function(x){return x.l==l});return!!done[l]||c.length&&c.every(function(x){return st.dn.indexOf(D.indexOf(x))>-1})}
+ var nl=all.filter(isDone).length,tracks=Object.keys(CR).map(function(k){var ls=CR[k].ls.filter(function(l){return all.indexOf(l)>-1});return{n:CR[k].n,d:ls.filter(isDone).length,a:ls.length}}),nc=tracks.filter(function(t){return t.a&&t.d==t.a}).length;
+ var days=st.dy.map(function(k){var p=k.split("-");return Date.UTC(p[0],p[1]-1,p[2])/864e5}).sort(function(x,y){return x-y}),best=0,run=0,prev;days.forEach(function(v){run=v-prev==1?run+1:1;prev=v;best=Math.max(best,run)});
+ var now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5,since=days.length?today-days[0]+1:0;
+ var secs=0,top=0;Object.keys(a.d).forEach(function(k){secs+=a.d[k].s;top=Math.max(top,a.d[k].n)});
+ var sc=Object.keys(qb).map(function(k){return qb[k]}),avg=sc.length?Math.round(sc.reduce(function(x,y){return x+y},0)/sc.length):0,nt=Object.keys(tk).filter(function(k){return tk[k]>0}).length;
+ function ago(i){var d=new Date();d.setDate(d.getDate()-i);return d}
+ function val(d){return a.d[dk(d)]||{n:0,s:0}}
+ function dur(s){var m=Math.floor(s/60);return m<60?m+" "+L[18]:(m/60).toFixed(1)+" h"}
+ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+ function card(c,t,b){return'<section class="pd '+c+'"><h3>'+t+'</h3>'+b+'</section>'}
+ function kp(t,v,c){return'<section class="pd pk '+(c||"")+'"><small>'+t+'</small><b class="n">'+v+'</b></section>'}
+ function bar(t,r,p){return'<div class="pr1"><span>'+esc(t)+'</span><small>'+r+'</small></div><div class="tr1"><i style="width:'+p+'%"></i></div>'}
+ var h=kp(L[5],"🔥 "+streak(),"ph")+kp(L[6],best)+kp(L[7],days.length)+kp(L[0],nl+"/"+all.length)+kp(L[1],nc+"/"+tracks.length)+kp(L[2],nt)+kp(L[3],dur(secs))+kp(L[4],since)+kp("XP",+S.xp||0);
+ var start=364+((ago(364).getDay()+6)%7),hm="";for(var i=start;i>=0;i--){var d=ago(i),v=val(d),n=v.n,lv=n>9?4:n>5?3:n>2?2:n||v.s||st.dy.indexOf(dk(d))>-1?1:0;hm+='<i class="l'+lv+'" data-t="'+d.toLocaleDateString(lang)+": "+n+" "+L[17]+", "+dur(v.s)+'" title="'+d.toLocaleDateString(lang)+": "+n+'"></i>'}
+ h+=card("",L[8],'<div class="pdhm">'+hm+'</div><small id="hmi" aria-live="polite">&nbsp;</small>');
+ var pts=[];if(range<365)for(i=range-1;i>=0;i--){d=ago(i);pts.push([d.toLocaleDateString(lang),val(d).n])}else for(i=11;i>=0;i--){var m=new Date(now.getFullYear(),now.getMonth()-i,1),s=0;Object.keys(a.d).forEach(function(k){var p=k.split("-");if(+p[0]==m.getFullYear()&&p[1]-1==m.getMonth())s+=a.d[k].n});pts.push([p2(m),s])}
+ function p2(m){return m.toLocaleDateString(lang,{month:"short",year:"numeric"})}
+ var mx=Math.max.apply(0,pts.map(function(p){return p[1]}).concat(1));
+ h+=card("",'<span class="pdtb">'+[[7,9],[30,10],[365,11]].map(function(r){return'<button data-r="'+r[0]+'" class="'+(range==r[0]?"on":"")+'">'+L[r[1]]+'</button>'}).join("")+'</span>','<div class="br">'+pts.map(function(p){return'<i style="height:'+100*p[1]/mx+'%" title="'+p[0]+": "+p[1]+'"></i>'}).join("")+'</div><div class="pr1"><small>'+pts[0][0]+'</small><small>max '+mx+" "+L[17]+'</small><small>'+pts[pts.length-1][0]+'</small></div>');
+ h+=card("half",L[12],tracks.map(function(t){return bar(t.n,t.d+"/"+t.a,t.a?100*t.d/t.a:0)}).join(""));
+ h+=card("half",L[13],'<small>'+L[23]+": "+(sc.length?avg+"%":"—")+'</small>'+all.map(function(l){return bar(LL[l-1],(isDone(l)?"✓ ":"")+(qb[l]!=null?L[20]+" "+qb[l]+"%":"—"),isDone(l)?100:qb[l]||0)}).join(""));
+ h+=card("",L[14],'<p><small>'+L[24]+": "+top+" "+L[17]+'</small></p><div class="ac">'+[nl>0,nl>=10,best>=7,best>=30,sc.indexOf(100)>-1,nc>0].map(function(ok,i){return'<div class="'+(ok?"ok":"")+'">'+(ok?"🏆 ":"🔒 ")+L[25+i]+'</div>'}).join("")+'</div>');
+ var N={lesson:L[19],quiz:L[20],task:L[21],code:L[22]};
+ h+=card("",L[15],a.ev.slice(0,15).map(function(e){return'<div class="pr1"><span>'+N[e.t]+(e.l?" · "+esc(LL[e.l-1]):"")+(e.p!=null?" · "+e.p+"%":"")+'</span><small>'+new Date(e.at).toLocaleString(lang)+'</small></div>'}).join("")||'<small>'+L[16]+'</small>');
+ var c=document.getElementById("c-prog");c.innerHTML=h;var g=c.querySelector(".pdhm");g.scrollLeft=g.scrollWidth;
+ c.onclick=function(e){var t=e.target;if(t.dataset.t)document.getElementById("hmi").textContent=t.dataset.t;if(t.dataset.r){range=+t.dataset.r;R.prog()}}
+};
+if(curV=="prog")R.prog();
+})();
+</script>
+<script>
+/* синхронизация прогресса: слияние локальных и облачных данных */
+window.kdAct={
+ merge:function(uid,r){
+  r=r||{};var g=function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){}};
+  if(st.own&&st.own!==uid){st.dy=[dk(new Date())];st.dn=[];st.qb={};st.tk={}}
+  st.own=uid;st.qb=st.qb||{};st.tk=st.tk||{};
+  var d={},ev={},src=[r,g("kd_act_"+uid),g("kd_act_guest")];
+  src.forEach(function(a){if(!a)return;for(var k in a.d||{}){var x=d[k]||(d[k]={n:0,s:0});x.n=Math.max(x.n,+a.d[k].n||0);x.s=Math.max(x.s,+a.d[k].s||0)}(a.ev||[]).forEach(function(e){ev[e.at+e.t]=e})});
+  ["dy","dn"].forEach(function(k){(r[k]||[]).forEach(function(v){if(st[k].indexOf(v)<0)st[k].push(v)})});
+  for(var q in r.qb||{})st.qb[q]=Math.max(st.qb[q]||0,+r.qb[q]||0);
+  for(var t in r.tk||{})if(Math.abs(r.tk[t])>Math.abs(st.tk[t]||0))st.tk[t]=r.tk[t];
+  var list=Object.keys(ev).map(function(k){return ev[k]}).sort(function(a,b){return b.at-a.at}).slice(0,200);
+  try{localStorage.setItem("kd_act_"+uid,JSON.stringify({d:d,ev:list}));localStorage.removeItem("kd_act_guest")}catch(e){}
+  window.save();
+  return{d:d,ev:list,dy:st.dy,dn:st.dn,qb:st.qb,tk:st.tk}}
+};
+</script>
+<script type="module">
+import{getApp}from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged}from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,runTransaction}from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const auth=getAuth(getApp()),db=getFirestore(getApp());let tm=0,busy=false;
+async function sync(){
+ const u=auth.currentUser;if(!u||busy)return;busy=true;
+ try{await runTransaction(db,async tx=>{const ref=doc(db,"activity",u.uid),s=await tx.get(ref);
+   if(auth.currentUser?.uid!==u.uid)return;
+   tx.set(ref,kdAct.merge(u.uid,s.exists()?s.data():null))});
+  if(window.curV=="prog")R.prog()}catch(e){console.warn("activity sync",e.code||e.message)}
+ busy=false}
+const later=()=>{clearTimeout(tm);tm=setTimeout(sync,3000)};
+onAuthStateChanged(auth,u=>{if(u)later()});
+addEventListener("kd:save",later);addEventListener("kd:act",later);addEventListener("online",sync);
+document.addEventListener("visibilitychange",sync);
+setInterval(()=>{if(!document.hidden)sync()},12e4);
+</script>
 </body></html>
