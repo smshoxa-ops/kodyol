@@ -22,7 +22,7 @@ function myway(){D.getElementById("myway")?.remove();const w=btn("",p(8,6),()=>W
 function open(){o?.remove();o=el("div");o.id="wc";D.body.append(o);W.setLang?.(l);draw()}
 const mascot=m=>FionMascot().replace("<svg ",`<svg data-m="${m||"idle"}" `),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let last=0;
-const say=(n,t)=>{clearInterval(n.t);if(still){n.textContent=t;return}let i=0;n.textContent="";n.t=setInterval(()=>{n.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(n.t)},22)},mood=m=>{const c=o?.querySelector(".cham");if(c)c.dataset.m=m};
+const say=(n,t)=>{clearInterval(n.t);if(still){n.textContent=t;return}let i=0;n.textContent="";n.t=setInterval(()=>{n.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(n.t)},22)},mood=m=>{const c=o?.querySelector(".fm");if(c)c.dataset.m=m};
 const R={ru:"Отличный выбор!|Сильная цель!|Понял, учту это!|Такой темп тебе по силам!",uz:"Ajoyib tanlov!|Zo‘r maqsad!|Tushundim, hisobga olaman!|Bu sur’at qo‘lingizdan keladi!",en:"Great choice!|That’s a strong goal!|Got it, noted!|You can keep that pace!",zh:"好选择！|目标很棒！|明白了！|这个节奏没问题！",es:"¡Gran elección!|¡Buena meta!|¡Entendido!|¡Puedes con ese ritmo!",de:"Tolle Wahl!|Starkes Ziel!|Alles klar!|Das Tempo schaffst du!"};
 const Y={ru:["Привет! Я Фион!","Всего 4 вопроса перед твоим первым уроком!","Создаём твой курс…"],
 uz:["Salom! Men Fionman!","Birinchi darsdan oldin atigi 4 ta savol!","Kursingiz tayyorlanmoqda…"],
@@ -88,8 +88,8 @@ css.textContent+=`.wb{position:relative;overflow:hidden;animation:slide .35s eas
 #wc .good{background:#365314;border-color:#a3e635}#wc .bad{background:#7f1d1d;border-color:#fb7185;animation:shake .4s}
 .wb u{position:absolute;top:-14px;width:9px;height:14px;pointer-events:none;animation:fall 2.4s ease-in forwards}
 @keyframes slide{from{opacity:0;transform:translateX(40px)}}@keyframes back{from{opacity:0;transform:translateX(-40px)}}@keyframes pop{from{opacity:0;transform:scale(.7)}}@keyframes glow{50%{box-shadow:0 0 22px #ff9f1c88}}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}@keyframes fall{to{transform:translateY(100vh) rotate(540deg);opacity:0}}`;
-css.textContent+=`#wc .cham{width:116px;height:116px;flex:none}#wc .s0 .cham{width:132px;height:132px;margin-top:auto}#wc .s0 .wm{margin-bottom:auto}#wc .s0 h1{font-size:40px}
-#wc .s4_5 .cham{margin-top:auto}#wc .ask{align-self:flex-start}#wc .ask .cham{width:92px;height:92px}#wc .wm .bub{max-width:280px}#wc .s0_3 .wm,#wc .s0_6 .wm{gap:10px}`;
+css.textContent+=`#wc .fm{width:116px;height:116px;flex:none}#wc .s0 .fm{width:132px;height:132px;margin-top:auto}#wc .s0 .wm{margin-bottom:auto}#wc .s0 h1{font-size:40px}
+#wc .s4_5 .fm{margin-top:auto}#wc .ask{align-self:flex-start}#wc .ask .fm{width:92px;height:92px}#wc .wm .bub{max-width:280px}#wc .s0_3 .wm,#wc .s0_6 .wm{gap:10px}`;
 D.head.append(css);
 addEventListener("pointermove",e=>o?.querySelectorAll(".m .e").forEach(g=>g.style.transform=`translate(${(e.clientX/innerWidth-.5)*10}px,${(e.clientY/innerHeight-.5)*10}px)`));
 if(!get("kd_onb"))open();
