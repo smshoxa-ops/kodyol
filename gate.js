@@ -12,14 +12,30 @@ es:["Registro","Crea una cuenta para usar FION","Entrar","Entra en tu cuenta","C
 de:["Registrieren","Erstelle ein Konto für FION","Anmelden","Melde dich an","Weiter mit Google","Weiter mit E-Mail","Dein Name","Passwort (min. 6)","Ich akzeptiere <a href='terms.html' target='_blank'>AGB</a> und <a href='privacy.html' target='_blank'>Datenschutz</a>","Schon ein Konto? Anmelden","Kein Konto? Registrieren","Passwort vergessen?","E-Mail gesendet","Bitte zustimmen","Alle Felder ausfüllen","E-Mail oder Passwort falsch","E-Mail bereits vergeben","Diese E-Mail nutzt eine andere Methode","Popup blockiert. Browser oder E-Mail nutzen","Methode noch nicht aktiv","Fehler"]};
 for(const k in more)L[k]=Object.fromEntries(Object.keys(L.en).map((n,i)=>[n,more[k][i]]));
 let lang=(document.documentElement.lang||"uz").slice(0,2);if(!L[lang])lang="uz";
-let up=true,mail=false;
+let up=true,mail=false,rs=false,until=0,timer;
+/* Восстановление пароля: заголовок, подсказка, кнопка, письмо отправлено, повтор, неверный email */
+const R={uz:["Parolni tiklash","Emailingizni yozing, yangi parol o'rnatish havolasini yuboramiz","Havolani yuborish","Agar bu email ro'yxatdan o'tgan bo'lsa, xat yuborildi. Spam papkasini ham tekshiring","Qayta yuborish","Email noto'g'ri"],
+ru:["Восстановление пароля","Введите email, и мы пришлём ссылку для нового пароля","Отправить ссылку","Если этот email зарегистрирован, письмо отправлено. Проверьте и папку «Спам»","Отправить ещё раз","Проверьте email"],
+en:["Reset password","Enter your email and we'll send a link to set a new password","Send link","If this email is registered, we sent a message. Check spam too","Send again","Check the email"],
+zh:["重置密码","输入邮箱，我们会发送设置新密码的链接","发送链接","如果该邮箱已注册，邮件已发送。请同时查看垃圾邮件","重新发送","请检查邮箱"],
+es:["Recuperar contraseña","Escribe tu email y te enviaremos un enlace","Enviar enlace","Si el email está registrado, te enviamos un mensaje. Revisa el spam","Enviar de nuevo","Revisa el email"],
+de:["Passwort zurücksetzen","Gib deine E-Mail ein, wir senden dir einen Link","Link senden","Falls die E-Mail registriert ist, wurde eine Nachricht gesendet. Prüfe auch den Spam","Erneut senden","E-Mail prüfen"]};
+function tick(){const s=Math.ceil((until-Date.now())/1000),b=$(".go");if(!rs)return;
+ b.disabled=s>0;b.textContent=s>0?R[lang][4]+" ("+s+")":R[lang][until?4:2];if(s<=0)clearInterval(timer)}
+function reset(){const a=$("#ge").value.trim(),b=$(".go");if(!a)return say(R[lang][5]);
+ if(Date.now()<until)return;b.disabled=true;auth.languageCode=lang;
+ const ok=()=>{until=Date.now()+60000;clearInterval(timer);timer=setInterval(tick,1000);tick();say(R[lang][3])};
+ sendPasswordResetEmail(auth,a).then(ok,x=>{if(/user-not-found/.test(x.code))return ok();b.disabled=false;/invalid-email/.test(x.code)?say(R[lang][5]):fail(x)})}
 const T=()=>L[lang];
 function draw(){const t=T();G.classList.toggle("mail",mail);$(".gb").hidden=!mail;
  $("h1").textContent=up?t.t:t.li;$(".gs").textContent=up?t.s:t.lis;
  $("[data-p=google]").textContent=t.g;$(".gm").textContent=t.m;
  $("#gn").placeholder=t.n;$("#gp").placeholder=t.p;$(".gc span").innerHTML=t.ok;
  $(".go").textContent=up?t.t:t.li;$(".gw").textContent=up?t.ha:t.na;$(".gf").textContent=t.fp;
- $("#gn").hidden=!mail||!up;$("form").hidden=!mail;$(".gm").hidden=mail;$(".gf").hidden=!mail||up;$(".gc").hidden=!up;
+ $("#gn").hidden=!mail||!up;$("form").hidden=!mail;$(".gm").hidden=mail;$(".gf").hidden=up;$(".gc").hidden=!up;
+ $("[data-p=github]").textContent=t.g.replace("Google","GitHub");
+ $("[data-p=google]").hidden=$(".gg").hidden=rs;$("#gp").hidden=rs;$(".gw").hidden=rs;$(".go").disabled=false;
+ if(rs){$("h1").textContent=R[lang][0];$(".gs").textContent=R[lang][1];$(".gm").hidden=$(".gf").hidden=$(".gc").hidden=true;tick()}
  $(".ge").textContent="";}
 const say=m=>$(".ge").textContent=m;
 const fail=x=>{const c=x.code||"",t=T();if(/popup-closed|cancelled-popup/.test(c))return;
@@ -29,13 +45,13 @@ const P={google:()=>new GoogleAuthProvider(),facebook:()=>new FacebookAuthProvid
 G.onclick=e=>{const b=e.target.closest("button");if(!b||b.type=="submit")return;
  if(b.dataset.l){lang=b.dataset.l;window.setLang?.(lang);try{localStorage.setItem("kl",lang)}catch(e){}draw()}
  else if(b.className=="gm"){mail=true;draw();G.scrollTop=0}
- else if(b.className=="gb"){mail=false;draw()}
+ else if(b.className=="gb"){if(rs)rs=false;else mail=false;draw()}
  else if(b.className=="gw"){up=!up;draw()}
- else if(b.className=="gf"){const a=$("#ge").value.trim();a?sendPasswordResetEmail(auth,a).then(()=>say(T().sent),fail):say(T().eF)}
+ else if(b.className=="gf"){rs=mail=true;draw();G.scrollTop=0}
  else if(b.dataset.p&&agreed()){const p=b.dataset.p;
   if(p=="vk"){VK_URL?location.assign(VK_URL):say(T().eO);return}
   signInWithPopup(auth,P[p]()).catch(fail)}};
-$("form").onsubmit=e=>{e.preventDefault();const n=$("#gn").value.trim(),a=$("#ge").value.trim(),w=$("#gp").value;
+$("form").onsubmit=e=>{e.preventDefault();if(rs)return reset();const n=$("#gn").value.trim(),a=$("#ge").value.trim(),w=$("#gp").value;
  if(!a||w.length<6||(up&&!n))return say(T().eF);if(!agreed())return;
  const b=$(".go");b.disabled=true;window.KD_nm=up?n.slice(0,30):"";
  (up?createUserWithEmailAndPassword(auth,a,w).then(c=>updateProfile(c.user,{displayName:window.KD_nm})):signInWithEmailAndPassword(auth,a,w)).catch(fail).finally(()=>b.disabled=false)};
