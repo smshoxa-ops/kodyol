@@ -1,68 +1,60 @@
-/* Пингвин FION. FionMascot(cls) возвращает SVG.
+/* Лягушонок FION (только голова). FionMascot(cls) возвращает SVG.
    Состояния (data-m): idle wave happy wow party sad write read think type load. */
 (()=>{
 window.FionMascot=(cls="")=>{
-const eye=(c,x,y,i)=>`<g class="${c}"><g class="lid"><g class="dot"><ellipse class="white" cx="${x}" cy="${y}" rx="57" ry="66"/><g class="pu"><circle class="iris" cx="${x+i}" cy="${y+6}" r="31"/><circle class="white" cx="${x+i+11}" cy="${y-6}" r="11"/><circle class="white" cx="${x+i-10}" cy="${y+17}" r="5"/></g></g></g><path class="joy" d="M${x-34} ${y+14}q34-46 68 0"/></g>`;
 const d=(-Math.random()*8).toFixed(2);
-return `<svg class="cham ${cls}" style="--d:${d}s" viewBox="400 105 550 545" aria-hidden="true"><g class="base"><ellipse cx="672" cy="606" rx="215" ry="34"/></g><g class="all">
-<g class="feet o"><path d="M530 565C505 570 495 595 514 597Q527 597 531 595C530 614 552 618 566 608C572 626 600 630 612 616Q622 602 606 596Z"/><path d="M822 555C850 550 866 578 846 581Q834 581 830 579C836 601 819 611 801 603C793 621 764 627 750 613Q738 600 752 596Z"/></g>
-<g class="body">
-<path class="g a2" d="M852 318C890 342 925 405 926 432C927 462 900 462 868 437Z"/>
-<path class="g" d="M668 131C558 131 500 220 483 327C474 375 470 440 478 490C488 552 538 590 606 603H748C826 590 866 535 868 462C870 400 866 340 857 295C835 196 768 131 668 131Z"/>
-<ellipse class="belly" cx="686" cy="486" rx="160" ry="119"/>
-<path class="g a1" d="M482 328C455 345 421 405 418 438C416 475 445 483 475 466C500 452 520 432 524 411Q505 428 493 420"/>
-<g class="face">
-${eye("l",596,250,7)}${eye("r",768,246,-7)}
-<g class="ck"><ellipse cx="548" cy="318" rx="27" ry="15"/><ellipse cx="814" cy="310" rx="25" ry="15"/></g>
-<path class="jaw" d="M628 316Q688 385 748 309Z"/>
-<g class="o"><ellipse cx="688" cy="307" rx="75" ry="33" transform="rotate(-3 688 307)"/><path fill="none" d="M616 313Q690 310 761 301"/></g>
-<path class="tear" d="M570 300q-18 28 0 34t0-34z"/>
-</g></g>
-<g class="dots"><circle cx="840" cy="160" r="13"/><circle cx="880" cy="160" r="13"/><circle cx="920" cy="160" r="13"/></g>
-<path class="spark" d="M450 160l12 30 30 12-30 12-12 30-12-30-30-12 30-12zM890 190l9 22 22 9-22 9-9 22-9-22-22-9 22-9zM440 540l8 19 19 8-19 8-8 19-8-19-19-8 19-8z"/>
-</g></svg>`};
+const eye=(c,x,i)=>`<g class="${c} eye"><circle class="skin ln" cx="${x}" cy="82" r="52"/><g class="lid"><g class="open"><circle class="w ln" cx="${x}" cy="80" r="37"/><g class="pu"><circle class="ink" cx="${x+i}" cy="84" r="21"/><circle class="w" cx="${x+i+8}" cy="75" r="8"/><circle class="w" cx="${x+i-7}" cy="93" r="3.5"/></g></g></g><path class="joy line" d="M${x-27} 90q27-34 54 0"/><path class="brow line" d="M${x-26} ${i>0?56:38}L${x+26} ${i>0?38:56}"/></g>`;
+return `<svg class="cham ${cls}" style="--d:${d}s" viewBox="0 0 300 260" aria-hidden="true">
+<ellipse class="base" cx="150" cy="238" rx="105" ry="14"/><g class="all"><g class="body">
+<path class="skin ln" d="M150 70C240 70 282 112 282 158C282 210 226 232 150 232S18 210 18 158C18 112 60 70 150 70Z"/>
+<path class="chin" d="M34 178C60 196 100 200 150 200S240 196 266 178C252 214 208 226 150 226S48 214 34 178Z"/>
+<g class="eyes">${eye("l",88,5)}${eye("r",212,-5)}</g>
+<g class="face"><circle class="ink" cx="138" cy="126" r="4"/><circle class="ink" cx="162" cy="126" r="4"/>
+<g class="ck"><ellipse cx="60" cy="162" rx="22" ry="13"/><ellipse cx="240" cy="162" rx="22" ry="13"/></g>
+<path class="smile line" d="M98 158Q150 194 202 158"/>
+<g class="big"><path class="ink ln" d="M96 154Q150 166 204 154Q196 212 150 212T96 154Z"/><path class="tg" d="M120 198Q150 174 180 198Q167 209 150 209T120 198Z"/></g>
+<ellipse class="oh ink" cx="150" cy="176" rx="17" ry="21"/><path class="frown line" d="M112 188Q150 158 188 188"/>
+<path class="tear" d="M62 128q-17 27 0 32t0-32z"/></g></g></g>
+<g class="dots"><circle cx="246" cy="22" r="7"/><circle cx="266" cy="14" r="8"/><circle cx="288" cy="6" r="9"/></g>
+<g class="spark"><path d="M20 30l7 17 17 7-17 7-7 17-7-17-17-7 17-7z"/><path d="M272 54l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/><path d="M150 0l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/></g></svg>`};
 document.addEventListener("click",e=>{const c=e.target.closest?.(".cham");if(!c||c.busy||c.closest("#splash"))return;c.busy=1;
-const old=c.getAttribute("data-m")||"idle",set=["happy","wow","wave"][Math.random()*3|0];c.setAttribute("data-m",set);
-c.querySelector(".body").animate([{transform:"scale(1)"},{transform:"scale(1.07,.92)"},{transform:"scale(.97,1.04)"},{transform:"scale(1)"}],{duration:420,easing:"ease-out"});
-setTimeout(()=>{if(c.getAttribute("data-m")===set)c.setAttribute("data-m",old);c.busy=0},1500)});
+const old=c.getAttribute("data-m")||"idle",set=["happy","wow","wave"][Math.random()*3|0];
+c.querySelector(".body").animate([{transform:"scale(1)"},{transform:"scale(1.18,.78)",offset:.18},{transform:"translateY(-26px) scale(.9,1.12)",offset:.42},{transform:"scale(1.1,.88)",offset:.65},{transform:"scale(.97,1.03)",offset:.82},{transform:"scale(1)"}],{duration:720,easing:"ease-in-out",composite:"add"});
+c.setAttribute("data-m",set);setTimeout(()=>{if(c.getAttribute("data-m")===set)c.setAttribute("data-m",old);c.busy=0},1600)});
 const s=document.createElement("style");s.textContent=`
 .cham{overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cham .g,.cham .o,.cham .belly{stroke:#0b0b0b;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
-.cham .g{fill:#5e5e5e}.cham .o{fill:#fba538}.cham .belly{fill:#fff}.cham .white{fill:#fff}.cham .iris,.cham .dots{fill:#1d1d1f}.cham .base{fill:#fff;opacity:.1}.cham .dots{fill:#c4b5fd}
-.cham .joy{fill:none;stroke:#0b0b0b;stroke-width:11;stroke-linecap:round}.cham .jaw{fill:#b4533a;stroke:#0b0b0b;stroke-width:8;stroke-linejoin:round}
-.cham .ck{fill:#fb7185}.cham .tear{fill:#7dd3fc}.cham .spark{fill:#facc15}
-.cham :is(.joy,.jaw,.ck,.tear,.dots,.spark){opacity:0;transition:opacity .3s}
-.cham .all{transform-origin:672px 610px;animation:pgIn .5s cubic-bezier(.3,1.4,.5,1) backwards}
-.cham .body{transform-origin:672px 605px;animation:pgBreath 3.2s ease-in-out var(--d) infinite}
-.cham .face{transform-origin:682px 330px;transition:transform .45s;animation:pgHead 9s ease-in-out var(--d) infinite}
-.cham .lid{transform-box:fill-box;transform-origin:center;animation:pgBlink 4.6s var(--d) infinite}.cham .pu{animation:pgLook 7s var(--d) infinite}
-.cham .a1{transform-origin:490px 335px;animation:pgIdleL 7s var(--d) infinite}.cham .a2{transform-origin:860px 325px;animation:pgIdleR 7s var(--d) infinite}
-.cham[data-m=wave] .a1{animation:pgWave .45s ease-in-out infinite alternate}.cham[data-m=wave] .ck{opacity:.7}
-.cham:is([data-m=happy],[data-m=party]) :is(.joy,.jaw,.spark){opacity:1}.cham:is([data-m=happy],[data-m=party]) .ck{opacity:.75}.cham:is([data-m=happy],[data-m=party]) .dot{opacity:0}
-.cham:is([data-m=happy],[data-m=party]) .all{animation:pgJump .75s ease-in-out infinite}
-.cham:is([data-m=happy],[data-m=party]) .a1{animation:pgWave .28s ease-in-out infinite alternate}.cham:is([data-m=happy],[data-m=party]) .a2{animation:pgWaveR .28s ease-in-out infinite alternate}
-.cham .spark{animation:pgDot .9s infinite}
-.cham[data-m=wow] .dot{transform-box:fill-box;transform-origin:center;transform:scale(1.12)}.cham[data-m=wow] :is(.jaw,.spark){opacity:1}
-.cham[data-m=sad] .face{animation:none;transform:translateY(24px) rotate(-6deg)}.cham[data-m=sad] .a1{animation:none;transform:rotate(-8deg)}
-.cham[data-m=sad] .tear{animation:pgTear 1.8s ease-in infinite}.cham[data-m=sad] .a2{animation:pgPat 1.6s ease-in-out infinite}
-.cham:is([data-m=type],[data-m=write],[data-m=read],[data-m=load]) .face{animation:pgRead 2s ease-in-out infinite alternate}
-.cham:is([data-m=type],[data-m=write],[data-m=load]) .a1{animation:pgTap .4s ease-in-out infinite}.cham:is([data-m=type],[data-m=write],[data-m=load]) .a2{animation:pgTap .4s .2s ease-in-out infinite}
-.cham[data-m=think] .face{animation:none;transform:translate(14px,-12px) rotate(7deg)}
-.cham:is([data-m=think],[data-m=load]) .dots{opacity:1}.cham .dots circle{animation:pgDot 1s infinite}.cham .dots circle+circle{animation-delay:.15s}.cham .dots circle:last-child{animation-delay:.3s}
-@keyframes pgIn{from{opacity:0;transform:translateY(60px) scale(.75)}}
-@keyframes pgBreath{50%{transform:scale(1.015,.982)}}
-@keyframes pgHead{0%,40%,100%{transform:none}46%,56%{transform:translate(16px,0) rotate(4deg)}66%,80%{transform:translate(-14px,3px) rotate(-3deg)}88%{transform:none}}
-@keyframes pgBlink{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
-@keyframes pgIdleL{0%,70%,82%,100%{transform:none}73%,79%{transform:rotate(16deg)}76%{transform:rotate(4deg)}}
-@keyframes pgIdleR{0%,70%,82%,100%{transform:none}73%,79%{transform:rotate(-16deg)}76%{transform:rotate(-4deg)}}
-@keyframes pgWave{from{transform:rotate(45deg)}to{transform:rotate(95deg)}}
-@keyframes pgWaveR{from{transform:rotate(-35deg)}to{transform:rotate(-80deg)}}
-@keyframes pgJump{40%{transform:translateY(-42px) scale(.97,1.04)}75%{transform:scale(1.05,.95)}}
-@keyframes pgTear{0%{opacity:0;transform:none}30%{opacity:1}100%{opacity:0;transform:translateY(80px)}}
-@keyframes pgPat{50%{transform:rotate(-22deg)}}
-@keyframes pgRead{from{transform:translate(-14px,18px)}to{transform:translate(14px,18px)}}
-@keyframes pgTap{50%{transform:rotate(14deg)}}
-@keyframes pgLook{0%,35%,100%{transform:none}42%,55%{transform:translate(13px,-3px)}68%,82%{transform:translate(-13px,4px)}}
-@keyframes pgDot{50%{opacity:.25}}
+.cham .skin{fill:#6fd35a}.cham .chin{fill:#d9f7a6}.cham .ln{stroke:#173d22;stroke-width:7;stroke-linejoin:round}.cham .line{fill:none;stroke:#173d22;stroke-width:9;stroke-linecap:round}
+.cham .w{fill:#fff}.cham .ink{fill:#14261a}.cham .ck{fill:#ff8fa3;opacity:.65}.cham .tg{fill:#ff6b81}.cham .tear{fill:#7dd3fc}.cham .spark{fill:#facc15}.cham .dots{fill:#c4b5fd}.cham .base{fill:#000;opacity:.18}
+.cham :is(.joy,.brow,.big,.oh,.frown,.tear,.spark,.dots){opacity:0}
+.cham :is(.open,.joy,.brow,.big,.oh,.frown,.smile){transition:opacity .22s,transform .35s cubic-bezier(.3,1.8,.5,1)}
+.cham :is(.big,.oh){transform:scale(.4);transform-box:fill-box;transform-origin:50% 0}
+.cham .base{transform-origin:150px 238px}
+.cham .all{transform-origin:150px 232px;animation:fgIn .8s cubic-bezier(.3,1.3,.5,1) backwards}
+.cham .body{transform-origin:150px 232px;animation:fgBreath 2.8s ease-in-out var(--d) infinite}
+.cham .eyes{animation:fgLag 2.8s ease-in-out var(--d) infinite}.cham .face{transition:transform .5s cubic-bezier(.3,1.6,.5,1);animation:fgHead 8s ease-in-out var(--d) infinite}
+.cham .lid{transform-box:fill-box;transform-origin:center;animation:fgBlink 4.4s var(--d) infinite}.cham .r .lid{animation-delay:calc(var(--d) + .05s)}.cham .pu{animation:fgLook 7s var(--d) infinite}
+.cham:is([data-m=happy],[data-m=party]) :is(.joy,.big,.spark){opacity:1}.cham:is([data-m=happy],[data-m=party]) :is(.open,.smile){opacity:0}.cham:is([data-m=happy],[data-m=party]) .big{transform:none}
+.cham:is([data-m=happy],[data-m=party]) .all{animation:fgJump 1.1s ease-in-out infinite}.cham:is([data-m=happy],[data-m=party]) .base{animation:fgShade 1.1s ease-in-out infinite}
+.cham:is([data-m=happy],[data-m=party]) .eyes{animation:fgLag 1.1s .08s ease-in-out infinite}
+.cham .spark path{transform-box:fill-box;transform-origin:center;animation:fgStar 1s ease-in-out infinite}.cham .spark path+path{animation-delay:.3s}.cham .spark path:last-child{animation-delay:.6s}
+.cham[data-m=wave] .all{animation:fgHello 1.3s ease-in-out infinite}.cham[data-m=wave] .big{opacity:1;transform:scale(.8)}.cham[data-m=wave] .smile{opacity:0}.cham[data-m=wave] .r .lid{animation:fgWink 1.3s infinite}
+.cham[data-m=wow] .oh{opacity:1;transform:none}.cham[data-m=wow] .smile{opacity:0}.cham[data-m=wow] .spark{opacity:1}.cham[data-m=wow] .all{animation:fgPop .7s cubic-bezier(.3,1.7,.5,1) both}
+.cham[data-m=sad] :is(.brow,.frown){opacity:1}.cham[data-m=sad] .smile{opacity:0}.cham[data-m=sad] .face{animation:none;transform:translateY(6px)}.cham[data-m=sad] .all{animation:fgSad 2.6s ease-in-out infinite}.cham[data-m=sad] .tear{animation:fgTear 1.9s ease-in infinite}
+.cham:is([data-m=type],[data-m=write],[data-m=read],[data-m=load]) .pu{animation:fgRead 1.8s ease-in-out infinite alternate}
+.cham:is([data-m=type],[data-m=write],[data-m=load]) .body{animation:fgBreath .9s ease-in-out infinite}
+.cham[data-m=think] .pu{animation:none;transform:translate(9px,-10px)}.cham[data-m=think] .face{animation:none;transform:translate(8px,-4px) rotate(3deg);transform-origin:150px 160px}
+.cham:is([data-m=think],[data-m=load]) .dots{opacity:1}.cham .dots circle{animation:fgDot 1.1s infinite}.cham .dots circle+circle{animation-delay:.18s}.cham .dots circle:last-child{animation-delay:.36s}
+@keyframes fgIn{0%{opacity:0;transform:translateY(70px) scale(.5,.7)}55%{opacity:1;transform:translateY(-16px) scale(.94,1.08)}78%{transform:scale(1.07,.93)}}
+@keyframes fgBreath{50%{transform:scale(1.025,.965)}}@keyframes fgLag{0%,100%{transform:none}62%{transform:translateY(5px)}}
+@keyframes fgHead{0%,38%,100%{transform:none}45%,56%{transform:translateX(9px)}66%,80%{transform:translateX(-9px)}}
+@keyframes fgBlink{0%,92%,100%{transform:none}95%{transform:scaleY(.06)}}@keyframes fgWink{0%,35%,75%,100%{transform:none}48%,62%{transform:scaleY(.06)}}
+@keyframes fgLook{0%,35%,100%{transform:none}40%,56%{transform:translate(9px,-3px)}66%,82%{transform:translate(-9px,2px)}}
+@keyframes fgJump{0%,100%{transform:none}16%{transform:scale(1.14,.82)}42%{transform:translateY(-48px) scale(.9,1.13)}55%{transform:translateY(-52px)}76%{transform:scale(1.12,.86)}88%{transform:scale(.97,1.04)}}
+@keyframes fgShade{42%,55%{transform:scale(.65)}}@keyframes fgStar{0%,100%{transform:scale(.3) rotate(0)}50%{transform:scale(1.15) rotate(45deg)}}
+@keyframes fgHello{0%,100%{transform:none}25%{transform:rotate(-9deg) scale(1.03,.97)}65%{transform:rotate(9deg) scale(.97,1.03)}}
+@keyframes fgPop{25%{transform:scale(1.15,.83)}55%{transform:translateY(-22px) scale(.9,1.14)}}
+@keyframes fgSad{0%,100%{transform:scale(1.04,.95)}50%{transform:scale(1.06,.92) rotate(-2deg)}}
+@keyframes fgTear{0%{opacity:0;transform:none}25%{opacity:1}100%{opacity:0;transform:translateY(66px)}}
+@keyframes fgRead{from{transform:translate(-10px,9px)}to{transform:translate(10px,9px)}}@keyframes fgDot{50%{opacity:.2;transform:translateY(5px)}}
 @media(prefers-reduced-motion:reduce){.cham,.cham *{animation:none!important;transition:none!important}}`;
 document.head.append(s)})();
