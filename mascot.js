@@ -1,59 +1,67 @@
-/* Крокодильчик KodYol с ноутбуком. FionMascot(cls) возвращает SVG.
-   Состояния (data-m): idle wave happy wow party sad write read think type load.
-   Анимируются только transform и opacity, чтобы не тормозить на слабых телефонах. */
-(()=>{let N=0;
-window.FionMascot=(cls="")=>{const id="cr"+(++N);
-const eye=(x,s)=>`<g class="${s}"><circle cx="${x}" cy="48" r="29" class="sk ln"/><clipPath id="${id+s}"><circle cx="${x}" cy="48" r="20"/></clipPath><g clip-path="url(#${id+s})"><circle cx="${x}" cy="48" r="20" fill="#fff"/><g class="e"><g class="pu"><circle cx="${x}" cy="50" r="10" fill="#14261a"/><circle cx="${x+3}" cy="46" r="3.5" fill="#fff"/></g></g><rect x="${x-22}" y="-14" width="44" height="42" class="lid sk"/></g></g>`;
-const hand=(x,c)=>`<g class="${c}"><ellipse cx="${x}" cy="201" rx="17" ry="12" class="sk ln"/><path d="M${x-6} 205v7M${x+5} 205v7" class="ln" fill="none"/></g>`;
-return `<svg class="cham ${cls}" viewBox="0 0 260 230" aria-hidden="true"><g class="all">
-<path class="tail sk ln" d="M178 165q52 30 70-12 4 58-70 55z"/>
+/* Пингвин FION. FionMascot(cls) возвращает SVG.
+   Состояния (data-m): idle wave happy wow party sad write read think type load. */
+(()=>{
+window.FionMascot=(cls="")=>{
+const eye=(c,x,y)=>`<g class="${c}"><g class="pu"><circle class="dot" cx="${x}" cy="${y}" r="17"/><path class="joy" d="M${x-22} ${y+6}q22-30 44 0"/></g></g>`;
+const d=(-Math.random()*8).toFixed(2);
+return `<svg class="cham ${cls}" style="--d:${d}s" viewBox="400 105 550 545" aria-hidden="true"><g class="all">
+<g class="feet o"><path d="M530 565C505 570 495 595 514 597Q527 597 531 595C530 614 552 618 566 608C572 626 600 630 612 616Q622 602 606 596Z"/><path d="M822 555C850 550 866 578 846 581Q834 581 830 579C836 601 819 611 801 603C793 621 764 627 750 613Q738 600 752 596Z"/></g>
 <g class="body">
-<path class="sk ln" d="M80 130q-18 45-4 82h108q14-37-4-82z"/><ellipse class="be" cx="130" cy="172" rx="36" ry="34"/>
-<g class="head">
-<path class="spk" d="M108 30l10-20 12 17 12-17 10 20z"/>
-<path class="sk ln" d="M62 66q8-36 68-36t68 36q8 20 4 34 22 8 20 28-5 30-92 30t-92-30q-2-20 20-28-4-14 4-34z"/>
-${eye(94,"l")}${eye(166,"r")}
-<circle cx="113" cy="96" r="4" fill="#14532d"/><circle cx="147" cy="96" r="4" fill="#14532d"/>
-<path class="m0 mouth" d="M60 122q70 28 140 0"/>
-<path class="m1" d="M64 120q66 56 132 0z" fill="#3f0f1f"/>
-<path class="m2 mouth" d="M88 140q42-24 84 0"/>
-<path class="th" d="M76 127l6 12 7-9zM171 130l7 9 6-12zM104 134l5 10 7-8zM144 136l7 8 5-10z" fill="#fff"/>
-<path class="tongue" pathLength="100" d="M130 140C142 178 205 140 232 45"/>
-<g class="ck" fill="#fb7185"><ellipse cx="62" cy="108" rx="12" ry="7"/><ellipse cx="198" cy="108" rx="12" ry="7"/></g>
-<g class="tear" fill="#7dd3fc"><circle cx="78" cy="76" r="6"/><circle cx="182" cy="76" r="6"/></g>
+<path class="g a2" d="M852 318C890 342 925 405 926 432C927 462 900 462 868 437Z"/>
+<path class="g" d="M668 131C558 131 500 220 483 327C474 375 470 440 478 490C488 552 538 590 606 603H748C826 590 866 535 868 462C870 400 866 340 857 295C835 196 768 131 668 131Z"/>
+<ellipse class="belly" cx="686" cy="486" rx="160" ry="119"/>
+<path class="g a1" d="M482 328C455 345 421 405 418 438C416 475 445 483 475 466C500 452 520 432 524 411Q505 428 493 420"/>
+<g class="face">
+${eye("l",585,272)}${eye("r",779,267)}
+<g class="ck"><ellipse cx="548" cy="318" rx="27" ry="15"/><ellipse cx="814" cy="310" rx="25" ry="15"/></g>
+<path class="jaw" d="M628 316Q688 385 748 309Z"/>
+<g class="o"><ellipse cx="688" cy="307" rx="75" ry="33" transform="rotate(-3 688 307)"/><path fill="none" d="M616 313Q690 310 761 301"/></g>
+<path class="tear" d="M570 300q-18 28 0 34t0-34z"/>
 </g></g>
-<g class="lap"><rect x="80" y="156" width="100" height="52" rx="8" fill="#94a3b8" stroke="#334155" stroke-width="4"/><text x="130" y="190" text-anchor="middle" font="900 24px monospace" font-size="24" font-weight="900" fill="#fff">{ }</text><path d="M54 208h152l-8 12H62z" fill="#cbd5e1" stroke="#334155" stroke-width="4" stroke-linejoin="round"/></g>
-<g class="down">${hand(68,"h1")}${hand(192,"h2")}</g>
-<g class="up"><g class="a1"><path class="arm" d="M84 162q-42-2-46-42"/><circle class="sk ln" cx="38" cy="116" r="15"/></g><g class="a2"><path class="arm" d="M176 162q42-2 46-42"/><circle class="sk ln" cx="222" cy="116" r="15"/></g></g>
-<g class="dots" fill="#a3e635"><circle cx="214" cy="30" r="6"/><circle cx="232" cy="30" r="6"/><circle cx="250" cy="30" r="6"/></g>
-<g class="spark" fill="#facc15"><path d="M30 30l5 12 12 5-12 5-5 12-5-12-12-5 12-5zM226 52l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></g>
+<g class="dots"><circle cx="840" cy="160" r="13"/><circle cx="880" cy="160" r="13"/><circle cx="920" cy="160" r="13"/></g>
+<path class="spark" d="M450 160l12 30 30 12-30 12-12 30-12-30-30-12 30-12zM890 190l9 22 22 9-22 9-9 22-9-22-22-9 22-9zM440 540l8 19 19 8-19 8-8 19-8-19-19-8 19-8z"/>
 </g></svg>`};
-document.addEventListener("click",e=>{const c=e.target.closest?.(".cham");if(!c||c.busy)return;c.busy=1;const old=c.dataset.m||"idle",set=["happy","wow","wave","party"][Math.random()*4|0];c.dataset.m=set;setTimeout(()=>{if(c.dataset.m===set)c.dataset.m=old;c.busy=0},1300)});
+document.addEventListener("click",e=>{const c=e.target.closest?.(".cham");if(!c||c.busy||c.closest("#splash"))return;c.busy=1;
+const old=c.getAttribute("data-m")||"idle",set=["happy","wow","wave"][Math.random()*3|0];c.setAttribute("data-m",set);
+c.querySelector(".body").animate([{transform:"scale(1)"},{transform:"scale(1.07,.92)"},{transform:"scale(.97,1.04)"},{transform:"scale(1)"}],{duration:420,easing:"ease-out"});
+setTimeout(()=>{if(c.getAttribute("data-m")===set)c.setAttribute("data-m",old);c.busy=0},1500)});
 const s=document.createElement("style");s.textContent=`
-.cham{overflow:visible;cursor:pointer;--sk:#65c94b}.cham.teal{--sk:#2dd4bf}
-.cham .sk{fill:var(--sk)}.cham .ln{stroke:#1f6b2a;stroke-width:4;stroke-linejoin:round}.cham .be{fill:#eaf7a8}.cham .spk{fill:#2f8f3a}
-.cham .mouth{fill:none;stroke:#14261a;stroke-width:5;stroke-linecap:round}.cham .arm{fill:none;stroke:var(--sk);stroke-width:18;stroke-linecap:round}
-.cham .tongue{fill:none;stroke:#fb7185;stroke-width:9;stroke-linecap:round;stroke-dasharray:100 200;stroke-dashoffset:100;opacity:0}
-.cham .all{transform-origin:130px 220px;animation:crIn .45s cubic-bezier(.3,1.4,.5,1) backwards}
-.cham .body{transform-origin:130px 215px;transition:transform .35s;animation:crBreath 3s ease-in-out infinite}
-.cham .head{transform-origin:130px 150px;transition:transform .35s}.cham .tail{transform-origin:180px 190px;animation:crTail 2.4s ease-in-out infinite alternate}
-.cham .lid{transition:transform .15s}.cham .shut .lid{transform:translateY(42px)}.cham .half .lid{transform:translateY(20px)}.cham .pu{transition:transform .3s}
-.cham :is(.m1,.m2,.ck,.tear,.up,.dots,.spark){opacity:0;transition:opacity .35s}.cham :is(.m0,.th,.down){transition:opacity .35s}
-.cham:is([data-m=happy],[data-m=party],[data-m=wow]) .m1{opacity:1}.cham:is([data-m=happy],[data-m=party],[data-m=wow],[data-m=sad]) .m0{opacity:0}
-.cham:is([data-m=happy],[data-m=party]) :is(.ck,.up,.spark){opacity:1}.cham:is([data-m=happy],[data-m=party],[data-m=wave]) .down .h2{opacity:0}.cham:is([data-m=happy],[data-m=party]) .down{opacity:0}
-.cham[data-m=wave] .up,.cham[data-m=wave] .ck{opacity:1}.cham[data-m=wave] .a1{opacity:0}.cham .a2{transform-origin:176px 162px}.cham[data-m=wave] .a2,.cham[data-m=party] .a2{animation:crWave .5s ease-in-out infinite alternate}
-.cham[data-m=sad] :is(.m2,.tear){opacity:1}.cham[data-m=sad] .th{opacity:0}.cham[data-m=sad] .head{transform:translateY(12px) rotate(-5deg)}.cham[data-m=sad] .lid{transform:translateY(17px)}.cham[data-m=sad] .tear{animation:crTear 1.3s ease-in infinite}
-.cham[data-m=idle] .lid,.cham[data-m=wave] .lid{animation:crBlink 4s infinite}.cham[data-m=idle] .pu{animation:crLook 6s infinite}
-.cham:is([data-m=type],[data-m=write],[data-m=read],[data-m=load]) .pu{transform:translateY(7px);animation:crRead 1.8s ease-in-out infinite alternate}
-.cham:is([data-m=type],[data-m=write],[data-m=read],[data-m=load]) .head{transform:translateY(5px)}
-.cham:is([data-m=type],[data-m=write],[data-m=load]) .h1{animation:crTap .36s ease-in-out infinite}.cham:is([data-m=type],[data-m=write],[data-m=load]) .h2{animation:crTap .36s .18s ease-in-out infinite}
-.cham[data-m=think] .pu{transform:translate(7px,-8px)}.cham[data-m=think] .head{transform:rotate(7deg)}.cham:is([data-m=think],[data-m=load]) .dots{opacity:1}.cham .dots circle{animation:crDot 1s infinite}.cham .dots circle+circle{animation-delay:.15s}.cham .dots circle:last-child{animation-delay:.3s}
-.cham[data-m=wow] .pu{transform:translateY(-3px)}
-.cham:is([data-m=happy],[data-m=party]) .all{animation:crJump .7s ease-in-out 3}.cham:is([data-m=happy],[data-m=party]) .spark{animation:crDot .8s infinite}
-@keyframes crIn{from{opacity:0;transform:translateY(30px) scale(.7)}}@keyframes crBreath{50%{transform:scale(1.012,.985)}}@keyframes crTail{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
-@keyframes crBlink{0%,93%,100%{transform:none}96%{transform:translateY(42px)}}@keyframes crLook{0%,30%,100%{transform:none}40%,55%{transform:translate(7px,-2px)}70%,85%{transform:translate(-7px,3px)}}
-@keyframes crRead{from{transform:translate(-6px,7px)}to{transform:translate(6px,7px)}}@keyframes crTap{50%{transform:translate(5px,-9px)}}
-@keyframes crWave{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}@keyframes crJump{40%{transform:translateY(-22px) scale(.96,1.05)}75%{transform:scale(1.05,.94)}}
-@keyframes crTear{from{transform:none;opacity:1}to{transform:translateY(55px);opacity:0}}@keyframes crDot{50%{opacity:.2}}
+.cham{overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cham .g,.cham .o,.cham .belly{stroke:#0b0b0b;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
+.cham .g{fill:#5e5e5e}.cham .o{fill:#fba538}.cham .belly{fill:#fff}.cham .dot,.cham .dots{fill:#0b0b0b}.cham .dots{fill:#c4b5fd}
+.cham .joy{fill:none;stroke:#0b0b0b;stroke-width:11;stroke-linecap:round}.cham .jaw{fill:#b4533a;stroke:#0b0b0b;stroke-width:8;stroke-linejoin:round}
+.cham .ck{fill:#fb7185}.cham .tear{fill:#7dd3fc}.cham .spark{fill:#facc15}
+.cham :is(.joy,.jaw,.ck,.tear,.dots,.spark){opacity:0;transition:opacity .3s}
+.cham .all{transform-origin:672px 610px;animation:pgIn .5s cubic-bezier(.3,1.4,.5,1) backwards}
+.cham .body{transform-origin:672px 605px;animation:pgBreath 3.2s ease-in-out var(--d) infinite}
+.cham .face{transform-origin:682px 330px;transition:transform .45s;animation:pgHead 9s ease-in-out var(--d) infinite}
+.cham .pu{transform-box:fill-box;transform-origin:center;animation:pgBlink 4.6s var(--d) infinite}
+.cham .a1{transform-origin:490px 335px;animation:pgIdleL 7s var(--d) infinite}.cham .a2{transform-origin:860px 325px;animation:pgIdleR 7s var(--d) infinite}
+.cham[data-m=wave] .a1{animation:pgWave .45s ease-in-out infinite alternate}.cham[data-m=wave] .ck{opacity:.7}
+.cham:is([data-m=happy],[data-m=party]) :is(.joy,.jaw,.spark){opacity:1}.cham:is([data-m=happy],[data-m=party]) .ck{opacity:.75}.cham:is([data-m=happy],[data-m=party]) .dot{opacity:0}
+.cham:is([data-m=happy],[data-m=party]) .all{animation:pgJump .75s ease-in-out infinite}
+.cham:is([data-m=happy],[data-m=party]) .a1{animation:pgWave .28s ease-in-out infinite alternate}.cham:is([data-m=happy],[data-m=party]) .a2{animation:pgWaveR .28s ease-in-out infinite alternate}
+.cham .spark{animation:pgDot .9s infinite}
+.cham[data-m=wow] .dot{transform-box:fill-box;transform-origin:center;transform:scale(1.35)}.cham[data-m=wow] :is(.jaw,.spark){opacity:1}
+.cham[data-m=sad] .face{animation:none;transform:translateY(24px) rotate(-6deg)}.cham[data-m=sad] .a1{animation:none;transform:rotate(-8deg)}
+.cham[data-m=sad] .tear{animation:pgTear 1.8s ease-in infinite}.cham[data-m=sad] .a2{animation:pgPat 1.6s ease-in-out infinite}
+.cham:is([data-m=type],[data-m=write],[data-m=read],[data-m=load]) .face{animation:pgRead 2s ease-in-out infinite alternate}
+.cham:is([data-m=type],[data-m=write],[data-m=load]) .a1{animation:pgTap .4s ease-in-out infinite}.cham:is([data-m=type],[data-m=write],[data-m=load]) .a2{animation:pgTap .4s .2s ease-in-out infinite}
+.cham[data-m=think] .face{animation:none;transform:translate(14px,-12px) rotate(7deg)}
+.cham:is([data-m=think],[data-m=load]) .dots{opacity:1}.cham .dots circle{animation:pgDot 1s infinite}.cham .dots circle+circle{animation-delay:.15s}.cham .dots circle:last-child{animation-delay:.3s}
+@keyframes pgIn{from{opacity:0;transform:translateY(60px) scale(.75)}}
+@keyframes pgBreath{50%{transform:scale(1.015,.982)}}
+@keyframes pgHead{0%,40%,100%{transform:none}46%,56%{transform:translate(16px,0) rotate(4deg)}66%,80%{transform:translate(-14px,3px) rotate(-3deg)}88%{transform:none}}
+@keyframes pgBlink{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
+@keyframes pgIdleL{0%,70%,82%,100%{transform:none}73%,79%{transform:rotate(16deg)}76%{transform:rotate(4deg)}}
+@keyframes pgIdleR{0%,70%,82%,100%{transform:none}73%,79%{transform:rotate(-16deg)}76%{transform:rotate(-4deg)}}
+@keyframes pgWave{from{transform:rotate(45deg)}to{transform:rotate(95deg)}}
+@keyframes pgWaveR{from{transform:rotate(-35deg)}to{transform:rotate(-80deg)}}
+@keyframes pgJump{40%{transform:translateY(-42px) scale(.97,1.04)}75%{transform:scale(1.05,.95)}}
+@keyframes pgTear{0%{opacity:0;transform:none}30%{opacity:1}100%{opacity:0;transform:translateY(80px)}}
+@keyframes pgPat{50%{transform:rotate(-22deg)}}
+@keyframes pgRead{from{transform:translate(-14px,18px)}to{transform:translate(14px,18px)}}
+@keyframes pgTap{50%{transform:rotate(14deg)}}
+@keyframes pgDot{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.cham,.cham *{animation:none!important;transition:none!important}}`;
 document.head.append(s)})();
