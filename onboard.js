@@ -88,6 +88,8 @@ css.textContent+=`.wb{position:relative;overflow:hidden;animation:slide .35s eas
 #wc .good{background:#365314;border-color:#a3e635}#wc .bad{background:#7f1d1d;border-color:#fb7185;animation:shake .4s}
 .wb u{position:absolute;top:-14px;width:9px;height:14px;pointer-events:none;animation:fall 2.4s ease-in forwards}
 @keyframes slide{from{opacity:0;transform:translateX(40px)}}@keyframes back{from{opacity:0;transform:translateX(-40px)}}@keyframes pop{from{opacity:0;transform:scale(.7)}}@keyframes glow{50%{box-shadow:0 0 22px #ff9f1c88}}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}@keyframes fall{to{transform:translateY(100vh) rotate(540deg);opacity:0}}`;
+css.textContent+=`#wc .cham{width:116px;height:116px;flex:none}#wc .s0 .cham{width:132px;height:132px;margin-top:auto}#wc .s0 .wm{margin-bottom:auto}#wc .s0 h1{font-size:40px}
+#wc .s4_5 .cham{margin-top:auto}#wc .ask{align-self:flex-start}#wc .ask .cham{width:92px;height:92px}#wc .wm .bub{max-width:280px}#wc .s0_3 .wm,#wc .s0_6 .wm{gap:10px}`;
 D.head.append(css);
 addEventListener("pointermove",e=>o?.querySelectorAll(".m .e").forEach(g=>g.style.transform=`translate(${(e.clientX/innerWidth-.5)*10}px,${(e.clientY/innerHeight-.5)*10}px)`));
 if(!get("kd_onb"))open();

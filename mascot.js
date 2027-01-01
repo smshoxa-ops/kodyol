@@ -2,9 +2,9 @@
    Состояния (data-m): idle wave happy wow party sad write read think type load. */
 (()=>{
 window.FionMascot=(cls="")=>{
-const eye=(c,x,y)=>`<g class="${c}"><g class="pu"><circle class="dot" cx="${x}" cy="${y}" r="17"/><path class="joy" d="M${x-22} ${y+6}q22-30 44 0"/></g></g>`;
+const eye=(c,x,y,i)=>`<g class="${c}"><g class="lid"><g class="dot"><ellipse class="white" cx="${x}" cy="${y}" rx="57" ry="66"/><g class="pu"><circle class="iris" cx="${x+i}" cy="${y+6}" r="31"/><circle class="white" cx="${x+i+11}" cy="${y-6}" r="11"/><circle class="white" cx="${x+i-10}" cy="${y+17}" r="5"/></g></g></g><path class="joy" d="M${x-34} ${y+14}q34-46 68 0"/></g>`;
 const d=(-Math.random()*8).toFixed(2);
-return `<svg class="cham ${cls}" style="--d:${d}s" viewBox="400 105 550 545" aria-hidden="true"><g class="all">
+return `<svg class="cham ${cls}" style="--d:${d}s" viewBox="400 105 550 545" aria-hidden="true"><g class="base"><ellipse cx="672" cy="606" rx="215" ry="34"/></g><g class="all">
 <g class="feet o"><path d="M530 565C505 570 495 595 514 597Q527 597 531 595C530 614 552 618 566 608C572 626 600 630 612 616Q622 602 606 596Z"/><path d="M822 555C850 550 866 578 846 581Q834 581 830 579C836 601 819 611 801 603C793 621 764 627 750 613Q738 600 752 596Z"/></g>
 <g class="body">
 <path class="g a2" d="M852 318C890 342 925 405 926 432C927 462 900 462 868 437Z"/>
@@ -12,7 +12,7 @@ return `<svg class="cham ${cls}" style="--d:${d}s" viewBox="400 105 550 545" ari
 <ellipse class="belly" cx="686" cy="486" rx="160" ry="119"/>
 <path class="g a1" d="M482 328C455 345 421 405 418 438C416 475 445 483 475 466C500 452 520 432 524 411Q505 428 493 420"/>
 <g class="face">
-${eye("l",585,272)}${eye("r",779,267)}
+${eye("l",596,250,7)}${eye("r",768,246,-7)}
 <g class="ck"><ellipse cx="548" cy="318" rx="27" ry="15"/><ellipse cx="814" cy="310" rx="25" ry="15"/></g>
 <path class="jaw" d="M628 316Q688 385 748 309Z"/>
 <g class="o"><ellipse cx="688" cy="307" rx="75" ry="33" transform="rotate(-3 688 307)"/><path fill="none" d="M616 313Q690 310 761 301"/></g>
@@ -28,21 +28,21 @@ setTimeout(()=>{if(c.getAttribute("data-m")===set)c.setAttribute("data-m",old);c
 const s=document.createElement("style");s.textContent=`
 .cham{overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cham .g,.cham .o,.cham .belly{stroke:#0b0b0b;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
-.cham .g{fill:#5e5e5e}.cham .o{fill:#fba538}.cham .belly{fill:#fff}.cham .dot,.cham .dots{fill:#0b0b0b}.cham .dots{fill:#c4b5fd}
+.cham .g{fill:#5e5e5e}.cham .o{fill:#fba538}.cham .belly{fill:#fff}.cham .white{fill:#fff}.cham .iris,.cham .dots{fill:#1d1d1f}.cham .base{fill:#fff;opacity:.1}.cham .dots{fill:#c4b5fd}
 .cham .joy{fill:none;stroke:#0b0b0b;stroke-width:11;stroke-linecap:round}.cham .jaw{fill:#b4533a;stroke:#0b0b0b;stroke-width:8;stroke-linejoin:round}
 .cham .ck{fill:#fb7185}.cham .tear{fill:#7dd3fc}.cham .spark{fill:#facc15}
 .cham :is(.joy,.jaw,.ck,.tear,.dots,.spark){opacity:0;transition:opacity .3s}
 .cham .all{transform-origin:672px 610px;animation:pgIn .5s cubic-bezier(.3,1.4,.5,1) backwards}
 .cham .body{transform-origin:672px 605px;animation:pgBreath 3.2s ease-in-out var(--d) infinite}
 .cham .face{transform-origin:682px 330px;transition:transform .45s;animation:pgHead 9s ease-in-out var(--d) infinite}
-.cham .pu{transform-box:fill-box;transform-origin:center;animation:pgBlink 4.6s var(--d) infinite}
+.cham .lid{transform-box:fill-box;transform-origin:center;animation:pgBlink 4.6s var(--d) infinite}.cham .pu{animation:pgLook 7s var(--d) infinite}
 .cham .a1{transform-origin:490px 335px;animation:pgIdleL 7s var(--d) infinite}.cham .a2{transform-origin:860px 325px;animation:pgIdleR 7s var(--d) infinite}
 .cham[data-m=wave] .a1{animation:pgWave .45s ease-in-out infinite alternate}.cham[data-m=wave] .ck{opacity:.7}
 .cham:is([data-m=happy],[data-m=party]) :is(.joy,.jaw,.spark){opacity:1}.cham:is([data-m=happy],[data-m=party]) .ck{opacity:.75}.cham:is([data-m=happy],[data-m=party]) .dot{opacity:0}
 .cham:is([data-m=happy],[data-m=party]) .all{animation:pgJump .75s ease-in-out infinite}
 .cham:is([data-m=happy],[data-m=party]) .a1{animation:pgWave .28s ease-in-out infinite alternate}.cham:is([data-m=happy],[data-m=party]) .a2{animation:pgWaveR .28s ease-in-out infinite alternate}
 .cham .spark{animation:pgDot .9s infinite}
-.cham[data-m=wow] .dot{transform-box:fill-box;transform-origin:center;transform:scale(1.35)}.cham[data-m=wow] :is(.jaw,.spark){opacity:1}
+.cham[data-m=wow] .dot{transform-box:fill-box;transform-origin:center;transform:scale(1.12)}.cham[data-m=wow] :is(.jaw,.spark){opacity:1}
 .cham[data-m=sad] .face{animation:none;transform:translateY(24px) rotate(-6deg)}.cham[data-m=sad] .a1{animation:none;transform:rotate(-8deg)}
 .cham[data-m=sad] .tear{animation:pgTear 1.8s ease-in infinite}.cham[data-m=sad] .a2{animation:pgPat 1.6s ease-in-out infinite}
 .cham:is([data-m=type],[data-m=write],[data-m=read],[data-m=load]) .face{animation:pgRead 2s ease-in-out infinite alternate}
@@ -62,6 +62,7 @@ const s=document.createElement("style");s.textContent=`
 @keyframes pgPat{50%{transform:rotate(-22deg)}}
 @keyframes pgRead{from{transform:translate(-14px,18px)}to{transform:translate(14px,18px)}}
 @keyframes pgTap{50%{transform:rotate(14deg)}}
+@keyframes pgLook{0%,35%,100%{transform:none}42%,55%{transform:translate(13px,-3px)}68%,82%{transform:translate(-13px,4px)}}
 @keyframes pgDot{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.cham,.cham *{animation:none!important;transition:none!important}}`;
 document.head.append(s)})();
