@@ -11,17 +11,21 @@ const TR=["fe","fs","ds","fe","cy","be","fe","fs"],MIN=[5,10,20,30,60],
 Q={fe:[["<a> href","URL","CSS","ID"],["CSS: .box","class","id","tag"],["typeof []","object","array","list"]],fs:[["<a> href","URL","CSS","ID"],["typeof []","object","array","list"],["HTTP 404","Not Found","OK","Server Error"]],be:[["HTTP 201","Created","Deleted","Redirect"],["SQL: A + B","JOIN","WHERE","ORDER"],["JWT","token","database","protocol"]],ds:[["len([1,2,3])","3","2","4"],["Pandas: table","DataFrame","Tensor","Dict"],["mean(2,4,9)","5","4","9"]],cy:[["HTTPS port","443","80","21"],["2FA","2 factors","2 passwords","2 files"],["SQL ' OR 1=1","injection","phishing","DDoS"]]};
 let l=get("kl");if(!LG.includes(l))l=(navigator.language||"uz").slice(0,2);if(!LG.includes(l))l="uz";
 let a={i:[],g:null,lv:null,t:null,score:null};try{a=JSON.parse(get("kd_ans"))||a}catch(e){}
-let step=0,q=0,right=0,o,order=[];
+let step=0,q=0,right=0,o,user=null;
 const p=(n,i)=>X[l][n].split("|")[i],el=(t,c,x)=>{const e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},btn=(c,x,f)=>{const b=el("button",c,x);b.type="button";b.onclick=f;return b};
 function route(){const tr=TR[a.i[0]??7],ls=W.CR?.[tr]?.ls||[1];let skip=0;if(a.score===3)skip=Math.floor(ls.length/2);else if(a.score===2)skip=Math.min(2,ls.length-1);return{tr,ls:ls.slice(skip)}}
 const title=n=>{try{return W.LL[n-1]||n}catch(e){return n}};
-function done(){put("kd_onb","1");o?.remove();o=null}
+function close(){put("kd_onb","1");o?.remove();o=null}
+function done(){close();if(user){put("kd_ans",JSON.stringify(a));save();myway()}}
+async function save(){const id=user.uid;put("kd_owner",id);put("kd_seen_"+id,"1");try{const K=W.KG;await K.setDoc(K.doc(K.db,"onboard",id),{a:JSON.stringify(a)})}catch(e){console.warn("onboard",e.code||e)}}
+function myway(){D.getElementById("myway")?.remove();const w=btn("",p(8,6),()=>W.openLesson?.(route().ls[0]));w.id="myway";D.body.append(w)}
+function open(){o?.remove();o=el("div");o.id="wc";D.body.append(o);W.setLang?.(l);draw()}
 function mascot(){return '<svg class="m" viewBox="0 0 200 170" aria-hidden="true"><path fill="#a21caf" d="M12 110C8 70 35 62 40 22L70 52 100 6l24 46 34-30c0 40 34 46 30 90-4 40-42 58-88 58S15 150 12 110z"/><g fill="#fff"><ellipse cx="70" cy="105" rx="22" ry="30"/><ellipse cx="130" cy="105" rx="22" ry="30"/></g><g class="e" fill="#14061f"><circle cx="74" cy="108" r="12"/><circle cx="134" cy="108" r="12"/></g></svg>'}
 function draw(){o.innerHTML="";const b=el("div","wb s"+step);o.append(b);b.insertAdjacentHTML("beforeend",mascot());
  const main=el("div","wm");b.append(main);
  if(step===0){const lg=el("div","lg");LG.forEach(k=>lg.append(btn(k===l?"on":"",k.toUpperCase(),()=>{l=k;put("kl",k);W.setLang?.(k);draw()})));
   const h=el("h1");X[l][0].split(" ").forEach((w,i)=>{const s=el("span",0,w+(l==="zh"?"":" "));s.style.animationDelay=i*90+"ms";h.append(s)});
-  main.append(lg,h,el("p",0,X[l][1]),el("code",0,"<dev/>  { }  git push"),btn("go",X[l][2],()=>{step=1;draw()}),btn("ln",X[l][3],done));return}
+  main.append(lg,h,el("p",0,X[l][1]),el("code",0,"<dev/>  { }  git push"),btn("go",X[l][2],()=>{step=1;draw()}),btn("ln",user?p(8,1):X[l][3],done));return}
  if(step<=4){const bar=el("div","bar");for(let i=1;i<=4;i++)bar.append(el("i",i<=step?"on":""));main.append(bar,el("h2",0,p(4,step-1)));
   const key=["i","g","lv","t"][step-1],list=step<4?p.bind(0,4+step):i=>MIN[i]+" min",n=[8,5,5,5][step-1],g=el("div","op");
   for(let i=0;i<n;i++){const on=key==="i"?a.i.includes(i):a[key]===i,c=btn(on?"on":"",list(i),()=>{if(key==="i"){on?a.i.splice(a.i.indexOf(i),1):a.i.push(i)}else a[key]=i;if(key==="lv")a.score=null;put("kd_ans",JSON.stringify(a));const y=o.scrollTop;draw();o.scrollTop=y;o.firstChild.classList.add("same")});c.style.animationDelay=i*50+"ms";g.append(c)}
@@ -37,7 +41,7 @@ function result(){o.innerHTML="";const b=el("div","wb");o.append(b);b.insertAdja
  if(a.i.length>1)m.append(el("p",0,"+ "+a.i.slice(1).map(i=>p(5,i)).join(", ")));
  r.ls.forEach((n,i)=>{const li=el("li",0,title(n));li.style.animationDelay=i*70+"ms";ul.append(li)});
  const days=a.t!=null?Math.ceil(r.ls.length*20/MIN[a.t]):null;
- m.append(ul,el("p",0,days?days+" "+p(8,8):""),el("p",0,X[l][9]),btn("go",p(8,5),done),btn("ln",p(8,2),()=>{step=4;draw()}))}
+ m.append(ul,el("p",0,days?days+" "+p(8,8):""),el("p",0,user?"":X[l][9]),btn("go",user?p(8,6):p(8,5),()=>{const n=route().ls[0],in_=!!user;done();if(in_)W.openLesson?.(n)}),btn("ln",p(8,2),()=>{step=4;draw()}))}
 const base=draw;draw=()=>step===3.5?quiz():step===5?result():base();
 const css=el("style");css.textContent=`#wc{position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#07040c;color:#fff;font-family:system-ui,sans-serif;visibility:visible!important}
 #wc *{box-sizing:border-box}.wb{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(16px + env(safe-area-inset-top)) 22px calc(16px + env(safe-area-inset-bottom))}
@@ -52,9 +56,14 @@ const css=el("style");css.textContent=`#wc{position:fixed;inset:0;z-index:214748
 @media(min-width:860px){.wb.s0{flex-direction:row;gap:64px}}@keyframes in{from{opacity:0;transform:translateY(22px)}}@keyframes bob{50%{transform:translateY(-12px)}}@media(prefers-reduced-motion:reduce){#wc *{animation:none!important}}`;
 D.head.append(css);
 addEventListener("pointermove",e=>o?.querySelectorAll(".m .e").forEach(g=>g.style.transform=`translate(${(e.clientX/innerWidth-.5)*10}px,${(e.clientY/innerHeight-.5)*10}px)`));
-if(!get("kd_onb")){o=el("div");o.id="wc";D.body.append(o);W.setLang?.(l);draw()}
-/* после входа: закрыть приветствие, сохранить ответы в облако, показать «Мой маршрут» */
-W.KD_onAuth=async u=>{D.getElementById("myway")?.remove();if(!u)return;const had=get("kd_ans");done();W.kdPickLang=()=>Promise.resolve();
- try{const K=W.KG,ref=K.doc(K.db,"onboard",u.uid);if(had&&get("kd_owner")!==u.uid&&!get("kd_owner")){await K.setDoc(ref,{a:had});put("kd_owner",u.uid)}else{const s=await K.getDoc(ref);if(!s.exists())return;a=JSON.parse(s.data().a);put("kd_ans",s.data().a);put("kd_owner",u.uid)}}catch(e){console.warn("onboard",e.code||e);if(!had)return}
- if(!get("kd_ans"))return;const w=btn("",p(8,6),()=>W.openLesson?.(route().ls[0]));w.id="myway";D.body.append(w)};
+if(!get("kd_onb"))open();
+/* после входа: новые и старые пользователи проходят опрос один раз */
+W.KD_onAuth=async u=>{D.getElementById("myway")?.remove();user=u;if(!u)return;W.kdPickLang=()=>Promise.resolve();
+ const pre=!get("kd_owner")&&get("kd_ans");close();l=LG.includes(get("kl"))?get("kl"):l;
+ if(pre){save();myway();return}
+ let remote=null;try{const K=W.KG,d=await K.getDoc(K.doc(K.db,"onboard",u.uid));if(d.exists())remote=d.data().a}catch(e){console.warn("onboard",e.code||e)}
+ if(user!==u)return;
+ if(remote){a=JSON.parse(remote);put("kd_ans",remote);put("kd_owner",u.uid);myway();return}
+ if(get("kd_seen_"+u.uid)){if(get("kd_owner")===u.uid)myway();return}
+ a={i:[],g:null,lv:null,t:null,score:null};step=0;open()};
 })();
