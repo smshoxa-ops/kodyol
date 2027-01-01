@@ -40,7 +40,7 @@ function draw(){o.innerHTML="";const b=el("div","wb s"+String(step).replace(".",
   foot.append(btn("go",X[l][2],()=>{step=.3;draw()}),btn("alt",user?p(8,1):X[l][3],done));b.append(main,foot);return}
  if(step===.3||step===.6){const first=step===.3;b.append(backBtn(first?0:.3));main.append(bubble(Y[l][first?0:1]));main.insertAdjacentHTML("beforeend",mascot(first?"wave":"wow"));
   foot.append(btn("go",p(8,0),()=>{step=first?.6:1;draw()}));b.append(main,foot);return}
- if(step===4.5){b.insertAdjacentHTML("beforeend",mascot("read"));main.append(el("h2",0,Y[l][2]),el("div","load"));main.lastChild.append(el("i"));const pc=el("p",0,"0%");main.append(pc);b.append(main);let v=0;const tm=setInterval(()=>{v+=5;pc.textContent=v+"%";if(v>=100)clearInterval(tm)},110);
+ if(step===4.5){b.insertAdjacentHTML("beforeend",mascot("load"));main.append(el("h2",0,Y[l][2]),el("div","load"));main.lastChild.append(el("i"));const pc=el("p",0,"0%");main.append(pc);b.append(main);let v=0;const tm=setInterval(()=>{v+=5;pc.textContent=v+"%";if(v>=100)clearInterval(tm)},110);
   const box=o;setTimeout(()=>{if(o===box&&step===4.5){step=5;draw()}},2600);return}
  const n=step,key=["i","g","lv","t"][n-1],count=[8,5,5,5][n-1],label=i=>n===4?MIN[i]+" min":p(4+n,i);
  const top=el("div","top"),bar=el("div","bar"),fill=el("i");fill.style.width=(prev>=1&&prev<=4?prev:n-1)*25+"%";setTimeout(()=>fill.style.width=n*25+"%",60);bar.append(fill);top.append(backBtn(n===1?.6:n-1),bar);
