@@ -20,7 +20,10 @@ function done(){seen=true;close();if(user){put("kd_ans",JSON.stringify(a));save(
 async function save(){const id=user.uid;put("kd_owner",id);put("kd_seen_"+id,"1");try{const K=W.KG;await K.setDoc(K.doc(K.db,"onboard",id),{a:JSON.stringify(a)})}catch(e){console.warn("onboard",e.code||e)}}
 function myway(){D.getElementById("myway")?.remove();const w=btn("",p(8,6),()=>W.openLesson?.(route().ls[0]));w.id="myway";D.body.append(w)}
 function open(){o?.remove();o=el("div");o.id="wc";D.body.append(o);W.setLang?.(l);draw()}
-function mascot(){return FionMascot("idle")}
+const mascot=m=>FionMascot().replace("<svg ",`<svg data-m="${m||"idle"}" `),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let last=0;
+const say=(n,t)=>{clearInterval(n.t);if(still){n.textContent=t;return}let i=0;n.textContent="";n.t=setInterval(()=>{n.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(n.t)},22)},mood=m=>{const c=o?.querySelector(".cham");if(c)c.dataset.m=m};
+const R={ru:"Отличный выбор!|Сильная цель!|Понял, учту это!|Такой темп тебе по силам!",uz:"Ajoyib tanlov!|Zo‘r maqsad!|Tushundim, hisobga olaman!|Bu sur’at qo‘lingizdan keladi!",en:"Great choice!|That’s a strong goal!|Got it, noted!|You can keep that pace!",zh:"好选择！|目标很棒！|明白了！|这个节奏没问题！",es:"¡Gran elección!|¡Buena meta!|¡Entendido!|¡Puedes con ese ritmo!",de:"Tolle Wahl!|Starkes Ziel!|Alles klar!|Das Tempo schaffst du!"};
 const Y={ru:["Привет! Я Фион!","Всего 4 вопроса перед твоим первым уроком!","Создаём твой курс…"],
 uz:["Salom! Men Fionman!","Birinchi darsdan oldin atigi 4 ta savol!","Kursingiz tayyorlanmoqda…"],
 en:["Hi there! I’m Fion!","Just 4 quick questions before your first lesson!","Building your course…"],
@@ -29,30 +32,32 @@ es:["¡Hola! ¡Soy Fion!","¡Solo 4 preguntas antes de tu primera lección!","Cr
 de:["Hallo! Ich bin Fion!","Nur 4 kurze Fragen vor deiner ersten Lektion!","Dein Kurs wird erstellt…"]};
 const IC=[["🌐","📱","🤖","🎮","🛡️","⚙️","🎨","✨"],["💻","💼","🚀","📚","🔄"],["▁","▂","▃","▅","▇"],["☕","🙂","💪","🔥","🏆"]];
 const backBtn=to=>{const b=btn("bk","←",()=>{step=to;draw()});b.setAttribute("aria-label",p(8,2));return b};
-const bubble=t=>el("div","bub",t);
-function draw(){o.innerHTML="";const b=el("div","wb s"+String(step).replace(".","_"));o.append(b);
+const bubble=t=>{const n=el("div","bub");n.setAttribute("aria-live","polite");say(n,t);return n};
+function draw(){o.innerHTML="";const b=el("div","wb s"+String(step).replace(".","_")+(step<last?" rev":""));const prev=last;last=step;o.append(b);
  const main=el("div","wm"),foot=el("div","ft");
  if(step===0){const lg=el("div","lg");LG.forEach(k=>lg.append(btn(k===l?"on":"",k.toUpperCase(),()=>{l=k;put("kl",k);W.setLang?.(k);draw()})));
-  b.append(lg);b.insertAdjacentHTML("beforeend",mascot());main.append(el("h1",0,"FION"),el("p",0,X[l][0]));
+  b.append(lg);b.insertAdjacentHTML("beforeend",mascot("wave"));main.append(el("h1",0,"FION"),el("p",0,X[l][0]));
   foot.append(btn("go",X[l][2],()=>{step=.3;draw()}),btn("alt",user?p(8,1):X[l][3],done));b.append(main,foot);return}
- if(step===.3||step===.6){const first=step===.3;b.append(backBtn(first?0:.3));main.append(bubble(Y[l][first?0:1]));main.insertAdjacentHTML("beforeend",mascot());
+ if(step===.3||step===.6){const first=step===.3;b.append(backBtn(first?0:.3));main.append(bubble(Y[l][first?0:1]));main.insertAdjacentHTML("beforeend",mascot(first?"wave":"wow"));
   foot.append(btn("go",p(8,0),()=>{step=first?.6:1;draw()}));b.append(main,foot);return}
- if(step===4.5){b.insertAdjacentHTML("beforeend",mascot());main.append(el("h2",0,Y[l][2]),el("div","load"));main.lastChild.append(el("i"));b.append(main);
-  const box=o;setTimeout(()=>{if(o===box&&step===4.5){step=5;draw()}},1900);return}
+ if(step===4.5){b.insertAdjacentHTML("beforeend",mascot("read"));main.append(el("h2",0,Y[l][2]),el("div","load"));main.lastChild.append(el("i"));const pc=el("p",0,"0%");main.append(pc);b.append(main);let v=0;const tm=setInterval(()=>{v+=5;pc.textContent=v+"%";if(v>=100)clearInterval(tm)},110);
+  const box=o;setTimeout(()=>{if(o===box&&step===4.5){step=5;draw()}},2600);return}
  const n=step,key=["i","g","lv","t"][n-1],count=[8,5,5,5][n-1],label=i=>n===4?MIN[i]+" min":p(4+n,i);
- const top=el("div","top"),bar=el("div","bar"),fill=el("i");fill.style.width=n*25+"%";bar.append(fill);top.append(backBtn(n===1?.6:n-1),bar);
- const ask=el("div","ask");ask.insertAdjacentHTML("beforeend",mascot());ask.append(bubble(p(4,n-1)));
+ const top=el("div","top"),bar=el("div","bar"),fill=el("i");fill.style.width=(prev>=1&&prev<=4?prev:n-1)*25+"%";setTimeout(()=>fill.style.width=n*25+"%",60);bar.append(fill);top.append(backBtn(n===1?.6:n-1),bar);
+ const ask=el("div","ask");ask.insertAdjacentHTML("beforeend",mascot("write"));const bub=bubble(p(4,n-1));ask.append(bub);
  const g=el("div","op"+(key==="i"?" multi":""));
  const next=()=>{if(n===3&&a.lv>1&&a.score==null){step=3.5;q=right=0}else step=n===4?4.5:n+1;draw()};
- for(let i=0;i<count;i++){const on=key==="i"?a.i.includes(i):a[key]===i,c=btn(on?"on":"","",()=>{if(key==="i"){on?a.i.splice(a.i.indexOf(i),1):a.i.push(i)}else a[key]=i;if(key==="lv")a.score=null;put("kd_ans",JSON.stringify(a));const y=o.scrollTop;draw();o.scrollTop=y;o.firstChild.classList.add("same")});
-  c.setAttribute("aria-pressed",on);c.append(el("em",0,IC[n-1][i]),el("span",0,label(i)));g.append(c)}
+ for(let i=0;i<count;i++){const on=key==="i"?a.i.includes(i):a[key]===i,c=btn(on?"on":"","",()=>{if(key==="i"){const k=a.i.indexOf(i);k<0?a.i.push(i):a.i.splice(k,1)}else{a[key]=i;if(key==="lv")a.score=null}put("kd_ans",JSON.stringify(a));
+  [...g.children].forEach((x,k)=>{const v=key==="i"?a.i.includes(k):a[key]===k;x.classList.toggle("on",v);x.setAttribute("aria-pressed",v)});
+  const any=key!=="i"||a.i.length>0;go.disabled=!any;mood(any?"happy":"write");say(bub,any?R[l].split("|")[n-1]:p(4,n-1));navigator.vibrate?.(12)});
+  c.style.animationDelay=.15+i*.06+"s";c.setAttribute("aria-pressed",on);c.append(el("em",0,IC[n-1][i]),el("span",0,label(i)));g.append(c)}
  const go=btn("go",p(8,0),next);go.disabled=key==="i"?!a.i.length:a[key]==null;
  foot.append(go,btn("ln",p(8,1),()=>{if(key==="i")a.i=[];else a[key]=null;step=n===4?4.5:n+1;draw()}));
  main.append(ask,g);b.append(top,main,foot)}
 function quiz(){o.innerHTML="";const b=el("div","wb");o.append(b);const m=el("div","wm"),[text,ok,...bad]=Q[route().tr][q],g=el("div","op");
- [ok,...bad].sort(()=>Math.random()-.5).forEach(v=>g.append(btn("",v,()=>{right+=v===ok;if(++q<3)return quiz();a.score=right;put("kd_ans",JSON.stringify(a));step=4;draw()})));
+ [ok,...bad].sort(()=>Math.random()-.5).forEach(v=>g.append(btn("",v,e=>{const yes=v===ok,x=e.currentTarget;[...g.children].forEach(k=>{k.disabled=true;if(k.textContent===ok)k.classList.add("good")});if(!yes)x.classList.add("bad");mood(yes?"happy":"sad");navigator.vibrate?.(yes?15:[40,40,40]);right+=yes;const box=o;setTimeout(()=>{if(o!==box||step!==3.5)return;if(++q<3)return quiz();a.score=right;put("kd_ans",JSON.stringify(a));step=4;draw()},1100)})));b.insertAdjacentHTML("beforeend",mascot("think"));
  m.append(el("h2",0,p(8,3)+" "+(q+1)+"/3"),el("code",0,text),g,btn("ln",p(8,1),()=>{step=4;draw()}));b.append(m)}
-function result(){o.innerHTML="";const b=el("div","wb");o.append(b);b.insertAdjacentHTML("beforeend",mascot());const m=el("div","wm"),r=route(),ul=el("ol");b.append(m);
+function result(){o.innerHTML="";const b=el("div","wb");o.append(b);b.insertAdjacentHTML("beforeend",mascot("party"));for(let k=0;k<28;k++){const c=el("u");c.style.cssText=`left:${Math.random()*100}%;background:${["#ff9f1c","#a3e635","#fff","#c084fc"][k%4]};animation-delay:${Math.random()*.6}s`;b.append(c)}const m=el("div","wm"),r=route(),ul=el("ol");b.append(m);
  m.append(el("h2",0,p(8,4)),el("p",0,[W.CR?.[r.tr]?.n,a.lv!=null?p(7,a.lv):null,a.g!=null?p(6,a.g):null,a.t!=null?MIN[a.t]+" min":null].filter(Boolean).join(", ")));
  if([1,3,6].includes(a.i[0]))m.append(el("p",0,p(8,9)));
  if(a.i.length>1)m.append(el("p",0,"+ "+a.i.slice(1).map(i=>p(5,i)).join(", ")));
@@ -77,6 +82,12 @@ const css=el("style");css.textContent=`#wc{position:fixed;inset:0;z-index:214748
 .lg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}#wc .lg button{min-height:32px;font-size:12px;padding:4px 9px;border-radius:10px}#wc ol{text-align:left;margin:0;display:grid;gap:8px}.s5,.wb:not([class*=s]){padding-bottom:20px}
 #myway{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;border:0;border-radius:99px;padding:12px 16px;background:#ff9f1c;color:#2b0a4d;font-weight:700}.nonav #myway,.nothome #myway{display:none}
 @keyframes bob{50%{transform:translateY(-8px)}}@keyframes fill{from{width:0}}@media(prefers-reduced-motion:reduce){#wc *{animation:none!important}}`;
+css.textContent+=`.wb{position:relative;overflow:hidden;animation:slide .35s ease-out}.wb.rev{animation-name:back}.wb:has(.ft){overflow:visible}
+.op button{animation:pop .4s cubic-bezier(.3,1.5,.5,1) both}#wc button{position:relative;transition:transform .12s,background .2s,border-color .2s}#wc button:active{transform:scale(.96)}#wc .on em{animation:pop .35s cubic-bezier(.3,2,.5,1)}
+#wc .go:not(:disabled){animation:glow 2s ease-in-out infinite}.bar i{transition:width .6s cubic-bezier(.3,1.4,.5,1)}.load i{animation-duration:2.4s}.bub{min-height:52px;animation:pop .4s both}
+#wc .good{background:#365314;border-color:#a3e635}#wc .bad{background:#7f1d1d;border-color:#fb7185;animation:shake .4s}
+.wb u{position:absolute;top:-14px;width:9px;height:14px;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes slide{from{opacity:0;transform:translateX(40px)}}@keyframes back{from{opacity:0;transform:translateX(-40px)}}@keyframes pop{from{opacity:0;transform:scale(.7)}}@keyframes glow{50%{box-shadow:0 0 22px #ff9f1c88}}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}@keyframes fall{to{transform:translateY(100vh) rotate(540deg);opacity:0}}`;
 D.head.append(css);
 addEventListener("pointermove",e=>o?.querySelectorAll(".m .e").forEach(g=>g.style.transform=`translate(${(e.clientX/innerWidth-.5)*10}px,${(e.clientY/innerHeight-.5)*10}px)`));
 if(!get("kd_onb"))open();

@@ -5130,7 +5130,7 @@ function isDone(l){if(S.done[l])return true;var a=cards(l);if(!a.length)return f
 function reward(l){return Math.min(6,cards(l).length)*5}
 /* ---------- маскот KodBot ---------- */
 function mascot(w,mood,cls){
- return '<svg class="kd-masc'+(cls?" "+cls:"")+'" data-m="'+(mood||"idle")+'" width="'+w+'" height="'+w+'" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#a855f7" opacity=".16"/><circle cx="50" cy="50" r="33" fill="none" stroke="#c084fc" stroke-width="2" stroke-dasharray="3 9"/><path d="M50 14l10 23 25 3-19 17 6 25-22-13-22 13 6-25-19-17 25-3z" fill="'+(mood=="sad"?"#8b7aa8":"#ffd35a")+'" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>'
+ return FionMascot("kd-masc"+(cls?" "+cls:"")).replace('<svg ','<svg data-m="'+(mood||"idle")+'" width="'+w+'" height="'+w+'" ')
 }
 /* смена настроения у талисмана на экране урока: happy / sad / idle */
 function kMood(m){var B=document.getElementById("kpBody");if(!B)return;B.querySelectorAll(".kp-say .kd-masc").forEach(function(x){x.setAttribute("data-m",m)})}
