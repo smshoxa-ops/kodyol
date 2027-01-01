@@ -21,17 +21,34 @@ async function save(){const id=user.uid;put("kd_owner",id);put("kd_seen_"+id,"1"
 function myway(){D.getElementById("myway")?.remove();const w=btn("",p(8,6),()=>W.openLesson?.(route().ls[0]));w.id="myway";D.body.append(w)}
 function open(){o?.remove();o=el("div");o.id="wc";D.body.append(o);W.setLang?.(l);draw()}
 function mascot(){return FionMascot("idle")}
-function draw(){o.innerHTML="";const b=el("div","wb s"+step);o.append(b);b.insertAdjacentHTML("beforeend",mascot());
- const main=el("div","wm");b.append(main);
+const Y={ru:["Привет! Я Фион!","Всего 4 вопроса перед твоим первым уроком!","Создаём твой курс…"],
+uz:["Salom! Men Fionman!","Birinchi darsdan oldin atigi 4 ta savol!","Kursingiz tayyorlanmoqda…"],
+en:["Hi there! I’m Fion!","Just 4 quick questions before your first lesson!","Building your course…"],
+zh:["你好！我是 Fion！","开始第一课之前，只有 4 个问题！","正在生成你的课程…"],
+es:["¡Hola! ¡Soy Fion!","¡Solo 4 preguntas antes de tu primera lección!","Creando tu curso…"],
+de:["Hallo! Ich bin Fion!","Nur 4 kurze Fragen vor deiner ersten Lektion!","Dein Kurs wird erstellt…"]};
+const IC=[["🌐","📱","🤖","🎮","🛡️","⚙️","🎨","✨"],["💻","💼","🚀","📚","🔄"],["▁","▂","▃","▅","▇"],["☕","🙂","💪","🔥","🏆"]];
+const backBtn=to=>{const b=btn("bk","←",()=>{step=to;draw()});b.setAttribute("aria-label",p(8,2));return b};
+const bubble=t=>el("div","bub",t);
+function draw(){o.innerHTML="";const b=el("div","wb s"+String(step).replace(".","_"));o.append(b);
+ const main=el("div","wm"),foot=el("div","ft");
  if(step===0){const lg=el("div","lg");LG.forEach(k=>lg.append(btn(k===l?"on":"",k.toUpperCase(),()=>{l=k;put("kl",k);W.setLang?.(k);draw()})));
-  const h=el("h1");X[l][0].split(" ").forEach((w,i)=>{const s=el("span",0,w+(l==="zh"?"":" "));s.style.animationDelay=i*90+"ms";h.append(s)});
-  main.append(lg,h,el("p",0,X[l][1]),el("code",0,"<dev/>  { }  git push"),btn("go",X[l][2],()=>{step=1;draw()}),btn("ln",user?p(8,1):X[l][3],done));return}
- if(step<=4){const bar=el("div","bar");for(let i=1;i<=4;i++)bar.append(el("i",i<=step?"on":""));main.append(bar,el("h2",0,p(4,step-1)));
-  const key=["i","g","lv","t"][step-1],list=step<4?p.bind(0,4+step):i=>MIN[i]+" min",n=[8,5,5,5][step-1],g=el("div","op");
-  for(let i=0;i<n;i++){const on=key==="i"?a.i.includes(i):a[key]===i,c=btn(on?"on":"",list(i),()=>{if(key==="i"){on?a.i.splice(a.i.indexOf(i),1):a.i.push(i)}else a[key]=i;if(key==="lv")a.score=null;put("kd_ans",JSON.stringify(a));const y=o.scrollTop;draw();o.scrollTop=y;o.firstChild.classList.add("same")});c.style.animationDelay=i*50+"ms";g.append(c)}
-  const next=()=>{if(step===3&&a.lv>1&&a.score==null){step=3.5;q=right=0}else step++;draw()};
-  main.append(g,btn("go",p(8,0),next),btn("ln",p(8,1),()=>{if(key==="i")a.i=[];else a[key]=null;step++;draw()}),btn("ln",p(8,2),()=>{step--;draw()}));return}
-}
+  b.append(lg);b.insertAdjacentHTML("beforeend",mascot());main.append(el("h1",0,"FION"),el("p",0,X[l][0]));
+  foot.append(btn("go",X[l][2],()=>{step=.3;draw()}),btn("alt",user?p(8,1):X[l][3],done));b.append(main,foot);return}
+ if(step===.3||step===.6){const first=step===.3;b.append(backBtn(first?0:.3));main.append(bubble(Y[l][first?0:1]));main.insertAdjacentHTML("beforeend",mascot());
+  foot.append(btn("go",p(8,0),()=>{step=first?.6:1;draw()}));b.append(main,foot);return}
+ if(step===4.5){b.insertAdjacentHTML("beforeend",mascot());main.append(el("h2",0,Y[l][2]),el("div","load"));main.lastChild.append(el("i"));b.append(main);
+  const box=o;setTimeout(()=>{if(o===box&&step===4.5){step=5;draw()}},1900);return}
+ const n=step,key=["i","g","lv","t"][n-1],count=[8,5,5,5][n-1],label=i=>n===4?MIN[i]+" min":p(4+n,i);
+ const top=el("div","top"),bar=el("div","bar"),fill=el("i");fill.style.width=n*25+"%";bar.append(fill);top.append(backBtn(n===1?.6:n-1),bar);
+ const ask=el("div","ask");ask.insertAdjacentHTML("beforeend",mascot());ask.append(bubble(p(4,n-1)));
+ const g=el("div","op"+(key==="i"?" multi":""));
+ const next=()=>{if(n===3&&a.lv>1&&a.score==null){step=3.5;q=right=0}else step=n===4?4.5:n+1;draw()};
+ for(let i=0;i<count;i++){const on=key==="i"?a.i.includes(i):a[key]===i,c=btn(on?"on":"","",()=>{if(key==="i"){on?a.i.splice(a.i.indexOf(i),1):a.i.push(i)}else a[key]=i;if(key==="lv")a.score=null;put("kd_ans",JSON.stringify(a));const y=o.scrollTop;draw();o.scrollTop=y;o.firstChild.classList.add("same")});
+  c.setAttribute("aria-pressed",on);c.append(el("em",0,IC[n-1][i]),el("span",0,label(i)));g.append(c)}
+ const go=btn("go",p(8,0),next);go.disabled=key==="i"?!a.i.length:a[key]==null;
+ foot.append(go,btn("ln",p(8,1),()=>{if(key==="i")a.i=[];else a[key]=null;step=n===4?4.5:n+1;draw()}));
+ main.append(ask,g);b.append(top,main,foot)}
 function quiz(){o.innerHTML="";const b=el("div","wb");o.append(b);const m=el("div","wm"),[text,ok,...bad]=Q[route().tr][q],g=el("div","op");
  [ok,...bad].sort(()=>Math.random()-.5).forEach(v=>g.append(btn("",v,()=>{right+=v===ok;if(++q<3)return quiz();a.score=right;put("kd_ans",JSON.stringify(a));step=4;draw()})));
  m.append(el("h2",0,p(8,3)+" "+(q+1)+"/3"),el("code",0,text),g,btn("ln",p(8,1),()=>{step=4;draw()}));b.append(m)}
@@ -43,22 +60,28 @@ function result(){o.innerHTML="";const b=el("div","wb");o.append(b);b.insertAdja
  const days=a.t!=null?Math.ceil(r.ls.length*20/MIN[a.t]):null;
  m.append(ul,el("p",0,days?days+" "+p(8,8):""),el("p",0,user?"":X[l][9]),btn("go",user?p(8,6):p(8,5),()=>{const n=route().ls[0],in_=!!user;done();if(in_)W.openLesson?.(n)}),btn("ln",p(8,2),()=>{step=4;draw()}))}
 const base=draw;draw=()=>step===3.5?quiz():step===5?result():base();
-const css=el("style");css.textContent=`#wc{position:fixed;inset:0;z-index:2147483646;overflow:auto;background:#07040c;color:#fff;font-family:system-ui,sans-serif;visibility:visible!important}
-#wc *{box-sizing:border-box}.wb{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(16px + env(safe-area-inset-top)) 22px calc(16px + env(safe-area-inset-bottom))}
-.wb .m{width:min(82vw,340px);animation:bob 4s ease-in-out infinite}.wb:not(.s0) .m{width:130px}.m .e{transition:transform .2s}
-.wm{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;text-align:center;animation:in .45s both}.same,.same *{animation:none!important}
-#wc h1{font-size:clamp(34px,8vw,52px);line-height:1.08;margin:0}#wc h1 span{display:inline-block;white-space:pre;animation:in .5s both}#wc h2{font-size:28px;margin:0}#wc p{margin:0;color:#c9bdd6}#wc code{color:#d4ff3f;white-space:pre-wrap}
-#wc button{border:0;cursor:pointer;color:#fff;background:#ffffff14;border-radius:18px;font:600 15px system-ui;min-height:48px;padding:8px 12px;transition:transform .15s,background .2s}#wc button:active{transform:scale(.95)}
-#wc button:focus-visible{outline:2px solid #d4ff3f}#wc .go{background:#d4ff3f;color:#12041c;border-radius:99px;min-height:56px}#wc .ln{background:none;min-height:34px;color:#c9bdd6}
-.op{display:grid;grid-template-columns:1fr 1fr;gap:10px}.op button{animation:in .35s both}#wc .op .on,#wc .lg .on{background:#a21caf;box-shadow:0 0 0 2px #d4ff3f}.lg{display:flex;justify-content:center;gap:6px}#wc .lg button{min-height:32px;font-size:12px;padding:4px 9px}
-.bar{display:flex;gap:6px}.bar i{flex:1;height:7px;border-radius:9px;background:#ffffff1f}.bar .on{background:#d4ff3f}#wc ol{text-align:left;margin:0;display:grid;gap:8px}#wc li{animation:in .4s both}
-#myway{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;border:0;border-radius:99px;padding:12px 16px;background:#d4ff3f;color:#12041c;font-weight:700}.nonav #myway,.nothome #myway{display:none}
-@media(min-width:860px){.wb.s0{flex-direction:row;gap:64px}}@keyframes in{from{opacity:0;transform:translateY(22px)}}@keyframes bob{50%{transform:translateY(-12px)}}@media(prefers-reduced-motion:reduce){#wc *{animation:none!important}}`;
+const css=el("style");css.textContent=`#wc{position:fixed;inset:0;z-index:2147483646;overflow:auto;background:#2b0a4d;color:#fff;font-family:system-ui,sans-serif;visibility:visible!important}
+#wc *{box-sizing:border-box}.wb{min-height:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 20px 0}
+.wb .m{width:150px;flex:none;animation:bob 4s ease-in-out infinite}.s0 .m{width:min(66vw,260px);margin-top:auto}.s4_5 .m{width:200px;margin-top:auto}.s0_3 .m,.s0_6 .m{width:210px}.m .e{transition:transform .2s}
+.wm{width:100%;display:flex;flex-direction:column;gap:14px;text-align:center}.s0_3 .wm,.s0_6 .wm{margin:auto 0;align-items:center}.s4_5 .wm{margin-bottom:auto}
+.ft{position:sticky;bottom:0;width:100%;margin-top:auto;display:flex;flex-direction:column;gap:10px;background:#2b0a4d;padding:12px 0 calc(16px + env(safe-area-inset-bottom))}
+#wc h1{font-size:52px;letter-spacing:2px;color:#ff9f1c;margin:0}#wc h2{font-size:24px;margin:0}#wc p{margin:0;color:#d8c7ee}#wc code{color:#ffc46b;white-space:pre-wrap}
+#wc button{border:2px solid #6b3a9e;border-bottom-width:4px;cursor:pointer;color:#fff;background:#3b1264;border-radius:16px;font:700 16px system-ui;min-height:52px;padding:8px 14px}#wc button:active{transform:translateY(2px);border-bottom-width:2px}
+#wc button:focus-visible{outline:3px solid #fff}#wc .go{background:#ff9f1c;border-color:#ff9f1c #ff9f1c #c46a00;color:#2b0a4d}#wc .go:disabled{background:#4a2a6e;border-color:#4a2a6e;color:#9d84bd;cursor:default}#wc .alt{color:#ffb74d}
+#wc .ln,#wc .bk{background:none;border:0;min-height:36px;color:#c7b0e4}#wc .bk{align-self:flex-start;font-size:26px;padding:0 6px}
+.top{width:100%;display:flex;align-items:center;gap:12px}.bar,.load{flex:1;height:14px;border-radius:9px;background:#4a2a6e;overflow:hidden}.bar i,.load i{display:block;height:100%;border-radius:9px;background:#ff9f1c}.load{flex:none;width:100%}.load i{animation:fill 1.8s ease-out both}
+.bub{position:relative;border:2px solid #6b3a9e;border-radius:16px;padding:12px 16px;font-size:18px;line-height:1.35}.bub:after{content:"";position:absolute;width:12px;height:12px;background:#2b0a4d;border:solid #6b3a9e;border-width:0 2px 2px 0;left:calc(50% - 6px);bottom:-8px;transform:rotate(45deg)}
+.ask{display:flex;align-items:center;gap:16px;text-align:left}.ask .m{width:96px}.ask .bub:after{left:-8px;bottom:calc(50% - 6px);border-width:0 0 2px 2px}
+.op{display:flex;flex-direction:column;gap:10px}#wc .op button{display:flex;align-items:center;gap:14px;text-align:left}.op em{font-style:normal;font-size:22px;width:30px;text-align:center;color:#ff9f1c}.op span{flex:1}
+#wc .op .on,#wc .lg .on{background:#5a2a12;border-color:#ff9f1c;color:#ffc46b}.multi button:after{content:"";width:24px;height:24px;border:2px solid #6b3a9e;border-radius:7px}.multi button.on:after{content:"✓";background:#ff9f1c;border-color:#ff9f1c;color:#2b0a4d;text-align:center;line-height:20px}
+.lg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}#wc .lg button{min-height:32px;font-size:12px;padding:4px 9px;border-radius:10px}#wc ol{text-align:left;margin:0;display:grid;gap:8px}.s5,.wb:not([class*=s]){padding-bottom:20px}
+#myway{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;border:0;border-radius:99px;padding:12px 16px;background:#ff9f1c;color:#2b0a4d;font-weight:700}.nonav #myway,.nothome #myway{display:none}
+@keyframes bob{50%{transform:translateY(-8px)}}@keyframes fill{from{width:0}}@media(prefers-reduced-motion:reduce){#wc *{animation:none!important}}`;
 D.head.append(css);
 addEventListener("pointermove",e=>o?.querySelectorAll(".m .e").forEach(g=>g.style.transform=`translate(${(e.clientX/innerWidth-.5)*10}px,${(e.clientY/innerHeight-.5)*10}px)`));
 if(!get("kd_onb"))open();
 /* после входа: новые и старые пользователи проходят опрос один раз */
-W.KD_onAuth=async u=>{D.getElementById("myway")?.remove();user=u;if(!u)return;W.kdPickLang=()=>Promise.resolve();
+W.KD_onAuth=async u=>{D.getElementById("myway")?.remove();const was=user;user=u;if(!u){if(was){try{localStorage.removeItem("kd_owner");localStorage.removeItem("kd_ans")}catch(e){}a={i:[],g:null,lv:null,t:null,score:null};step=0;open()}return}W.kdPickLang=()=>Promise.resolve();
  const pre=!get("kd_owner")&&get("kd_ans");close();l=LG.includes(get("kl"))?get("kl"):l;
  if(pre){save();myway();return}
  let remote=null;try{const K=W.KG,d=await K.getDoc(K.doc(K.db,"onboard",u.uid));if(d.exists())remote=d.data().a}catch(e){console.warn("onboard",e.code||e)}
