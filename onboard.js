@@ -20,7 +20,7 @@ function done(){close();if(user){put("kd_ans",JSON.stringify(a));save();myway()}
 async function save(){const id=user.uid;put("kd_owner",id);put("kd_seen_"+id,"1");try{const K=W.KG;await K.setDoc(K.doc(K.db,"onboard",id),{a:JSON.stringify(a)})}catch(e){console.warn("onboard",e.code||e)}}
 function myway(){D.getElementById("myway")?.remove();const w=btn("",p(8,6),()=>W.openLesson?.(route().ls[0]));w.id="myway";D.body.append(w)}
 function open(){o?.remove();o=el("div");o.id="wc";D.body.append(o);W.setLang?.(l);draw()}
-function mascot(){return '<svg class="m" viewBox="0 0 200 170" aria-hidden="true"><path fill="#a21caf" d="M12 110C8 70 35 62 40 22L70 52 100 6l24 46 34-30c0 40 34 46 30 90-4 40-42 58-88 58S15 150 12 110z"/><g fill="#fff"><ellipse cx="70" cy="105" rx="22" ry="30"/><ellipse cx="130" cy="105" rx="22" ry="30"/></g><g class="e" fill="#14061f"><circle cx="74" cy="108" r="12"/><circle cx="134" cy="108" r="12"/></g></svg>'}
+function mascot(){return FionMascot("idle")}
 function draw(){o.innerHTML="";const b=el("div","wb s"+step);o.append(b);b.insertAdjacentHTML("beforeend",mascot());
  const main=el("div","wm");b.append(main);
  if(step===0){const lg=el("div","lg");LG.forEach(k=>lg.append(btn(k===l?"on":"",k.toUpperCase(),()=>{l=k;put("kl",k);W.setLang?.(k);draw()})));
@@ -43,7 +43,7 @@ function result(){o.innerHTML="";const b=el("div","wb");o.append(b);b.insertAdja
  const days=a.t!=null?Math.ceil(r.ls.length*20/MIN[a.t]):null;
  m.append(ul,el("p",0,days?days+" "+p(8,8):""),el("p",0,user?"":X[l][9]),btn("go",user?p(8,6):p(8,5),()=>{const n=route().ls[0],in_=!!user;done();if(in_)W.openLesson?.(n)}),btn("ln",p(8,2),()=>{step=4;draw()}))}
 const base=draw;draw=()=>step===3.5?quiz():step===5?result():base();
-const css=el("style");css.textContent=`#wc{position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#07040c;color:#fff;font-family:system-ui,sans-serif;visibility:visible!important}
+const css=el("style");css.textContent=`#wc{position:fixed;inset:0;z-index:2147483646;overflow:auto;background:#07040c;color:#fff;font-family:system-ui,sans-serif;visibility:visible!important}
 #wc *{box-sizing:border-box}.wb{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(16px + env(safe-area-inset-top)) 22px calc(16px + env(safe-area-inset-bottom))}
 .wb .m{width:min(82vw,340px);animation:bob 4s ease-in-out infinite}.wb:not(.s0) .m{width:130px}.m .e{transition:transform .2s}
 .wm{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;text-align:center;animation:in .45s both}.same,.same *{animation:none!important}
