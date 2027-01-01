@@ -14,7 +14,7 @@ for(const k in more)L[k]=Object.fromEntries(Object.keys(L.en).map((n,i)=>[n,more
 let lang=(document.documentElement.lang||"uz").slice(0,2);if(!L[lang])lang="uz";
 let up=true,mail=false;
 const T=()=>L[lang];
-function draw(){const t=T();
+function draw(){const t=T();G.classList.toggle("mail",mail);$(".gb").hidden=!mail;
  $("h1").textContent=up?t.t:t.li;$(".gs").textContent=up?t.s:t.lis;
  $("[data-p=google]").textContent=t.g;$(".gm").textContent=t.m;
  $("#gn").placeholder=t.n;$("#gp").placeholder=t.p;$(".gc span").innerHTML=t.ok;
@@ -28,7 +28,8 @@ const agreed=()=>{if(!up||$("#gk").checked)return true;say(T().eT);return false}
 const P={google:()=>new GoogleAuthProvider(),facebook:()=>new FacebookAuthProvider(),github:()=>new GithubAuthProvider(),microsoft:()=>new OAuthProvider("microsoft.com")};
 G.onclick=e=>{const b=e.target.closest("button");if(!b||b.type=="submit")return;
  if(b.dataset.l){lang=b.dataset.l;window.setLang?.(lang);try{localStorage.setItem("kl",lang)}catch(e){}draw()}
- else if(b.className=="gm"){mail=true;draw()}
+ else if(b.className=="gm"){mail=true;draw();G.scrollTop=0}
+ else if(b.className=="gb"){mail=false;draw()}
  else if(b.className=="gw"){up=!up;draw()}
  else if(b.className=="gf"){const a=$("#ge").value.trim();a?sendPasswordResetEmail(auth,a).then(()=>say(T().sent),fail):say(T().eF)}
  else if(b.dataset.p&&agreed()){const p=b.dataset.p;
