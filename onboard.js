@@ -11,12 +11,12 @@ const TR=["fe","fs","ds","fe","cy","be","fe","fs"],MIN=[5,10,20,30,60],
 Q={fe:[["<a> href","URL","CSS","ID"],["CSS: .box","class","id","tag"],["typeof []","object","array","list"]],fs:[["<a> href","URL","CSS","ID"],["typeof []","object","array","list"],["HTTP 404","Not Found","OK","Server Error"]],be:[["HTTP 201","Created","Deleted","Redirect"],["SQL: A + B","JOIN","WHERE","ORDER"],["JWT","token","database","protocol"]],ds:[["len([1,2,3])","3","2","4"],["Pandas: table","DataFrame","Tensor","Dict"],["mean(2,4,9)","5","4","9"]],cy:[["HTTPS port","443","80","21"],["2FA","2 factors","2 passwords","2 files"],["SQL ' OR 1=1","injection","phishing","DDoS"]]};
 let l=get("kl");if(!LG.includes(l))l=(navigator.language||"uz").slice(0,2);if(!LG.includes(l))l="uz";
 let a={i:[],g:null,lv:null,t:null,score:null};try{a=JSON.parse(get("kd_ans"))||a}catch(e){}
-let step=0,q=0,right=0,o,user=null;
+let step=0,q=0,right=0,o,user=null,seen=false;
 const p=(n,i)=>X[l][n].split("|")[i],el=(t,c,x)=>{const e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},btn=(c,x,f)=>{const b=el("button",c,x);b.type="button";b.onclick=f;return b};
 function route(){const tr=TR[a.i[0]??7],ls=W.CR?.[tr]?.ls||[1];let skip=0;if(a.score===3)skip=Math.floor(ls.length/2);else if(a.score===2)skip=Math.min(2,ls.length-1);return{tr,ls:ls.slice(skip)}}
 const title=n=>{try{return W.LL[n-1]||n}catch(e){return n}};
 function close(){put("kd_onb","1");o?.remove();o=null}
-function done(){close();if(user){put("kd_ans",JSON.stringify(a));save();myway()}}
+function done(){seen=true;close();if(user){put("kd_ans",JSON.stringify(a));save();myway()}}
 async function save(){const id=user.uid;put("kd_owner",id);put("kd_seen_"+id,"1");try{const K=W.KG;await K.setDoc(K.doc(K.db,"onboard",id),{a:JSON.stringify(a)})}catch(e){console.warn("onboard",e.code||e)}}
 function myway(){D.getElementById("myway")?.remove();const w=btn("",p(8,6),()=>W.openLesson?.(route().ls[0]));w.id="myway";D.body.append(w)}
 function open(){o?.remove();o=el("div");o.id="wc";D.body.append(o);W.setLang?.(l);draw()}
@@ -81,7 +81,7 @@ D.head.append(css);
 addEventListener("pointermove",e=>o?.querySelectorAll(".m .e").forEach(g=>g.style.transform=`translate(${(e.clientX/innerWidth-.5)*10}px,${(e.clientY/innerHeight-.5)*10}px)`));
 if(!get("kd_onb"))open();
 /* после входа: новые и старые пользователи проходят опрос один раз */
-W.KD_onAuth=async u=>{D.getElementById("myway")?.remove();const was=user;user=u;if(!u){if(was){try{localStorage.removeItem("kd_owner");localStorage.removeItem("kd_ans")}catch(e){}a={i:[],g:null,lv:null,t:null,score:null};step=0;open()}return}W.kdPickLang=()=>Promise.resolve();
+W.KD_onAuth=async u=>{D.getElementById("myway")?.remove();const was=user;user=u;if(!u){if(was){try{localStorage.removeItem("kd_owner");localStorage.removeItem("kd_ans")}catch(e){}a={i:[],g:null,lv:null,t:null,score:null};seen=false;step=0}if(!o&&!seen){step=0;open()}return}W.kdPickLang=()=>Promise.resolve();
  const pre=!get("kd_owner")&&get("kd_ans");close();l=LG.includes(get("kl"))?get("kl"):l;
  if(pre){save();myway();return}
  let remote=null;try{const K=W.KG,d=await K.getDoc(K.doc(K.db,"onboard",u.uid));if(d.exists())remote=d.data().a}catch(e){console.warn("onboard",e.code||e)}
