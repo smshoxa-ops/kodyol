@@ -1043,7 +1043,7 @@ html:not(.authed) body>:not(#gate){visibility:hidden!important}
 #gate .gg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #gate .gc{display:flex;gap:9px;text-align:left;font-size:13px;color:#cbbfd3}#gate a{color:#fff}
 #gate .gw,#gate .gf,#gate .gl button{background:none;min-height:34px;font-weight:500;color:#d9cfe0}
-#gate .gl{display:flex;justify-content:center;gap:8px}#gate .ge{color:#ff9db0;min-height:20px;font-size:14px}
+#gate .gl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#gate .ge{color:#ff9db0;min-height:20px;font-size:14px}
 #gate :focus-visible{outline:2px solid #e879f9;outline-offset:2px}
 #gate.wait .gx>:not(img){visibility:hidden}
 </style>
@@ -1056,7 +1056,7 @@ html:not(.authed) body>:not(#gate){visibility:hidden!important}
 <button type="button" data-p="google"></button>
 <div class="gg"><button type="button" data-p="facebook">Facebook</button><button type="button" data-p="vk">VK</button><button type="button" data-p="microsoft">Microsoft</button><button type="button" data-p="github">GitHub</button></div>
 <button type="button" class="gm"></button><p class="ge" role="alert"></p><button type="button" class="gw"></button>
-<div class="gl"><button type="button" data-l="uz">O'zbekcha</button><button type="button" data-l="ru">Русский</button><button type="button" data-l="en">English</button></div>
+<div class="gl"><button type="button" data-l="uz">O'zbekcha</button><button type="button" data-l="ru">Русский</button><button type="button" data-l="en">English</button><button type="button" data-l="zh">中文</button><button type="button" data-l="es">Español</button><button type="button" data-l="de">Deutsch</button></div>
 </div></div>
 <div id="kd-splash" aria-hidden="true"><img src="logo.png" alt=""><b>FION</b></div>
 <style>#kd-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#2a0b45,#070508 70%);color:#fff;font:800 30px system-ui,sans-serif;letter-spacing:.3em;pointer-events:none;animation:kds-out .45s 1.5s forwards}
@@ -4355,7 +4355,7 @@ async function kpReauth(u,pw){const pr=(u.providerData||[]).map(p=>p.providerId)
  if(pr.includes("password")){await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw));return}
  if(pr.includes("google.com")){await reauthenticateWithPopup(u,new GoogleAuthProvider());return}
   if(pr[0])await reauthenticateWithPopup(u,new OAuthProvider(pr[0]))}
-async function kpWipe(u){const uid=u.uid,uname=MY&&MY.username;
+async function kpWipe(u){const uid=u.uid,uname=MY&&MY.username;try{await deleteDoc(doc(db,"onboard",uid))}catch(e){}["kd_ans","kd_owner"].forEach(k=>localStorage.removeItem(k));
  try{um&&um();uu&&uu();im&&im();un&&un();um=uu=im=un=null}catch(e){}
  const run=async f=>{try{await f()}catch(e){console.warn("wipe:",e&&e.code||e)}};
  const delAll=async q=>{const s=await getDocs(q);for(let i=0;i<s.docs.length;i+=400){const w=writeBatch(db);s.docs.slice(i,i+400).forEach(d=>w.delete(d.ref));await w.commit()}return s.docs};
@@ -6388,5 +6388,6 @@ addEventListener("kd:save",later);addEventListener("kd:act",later);addEventListe
 document.addEventListener("visibilitychange",sync);
 setInterval(()=>{if(!document.hidden)sync()},12e4);
 </script>
+<script src="onboard.js"></script>
 <script type="module" src="gate.js"></script>
 </body></html>

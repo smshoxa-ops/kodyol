@@ -642,5 +642,13 @@ service cloud.firestore {
         && request.resource.data.ts is number;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
+
+    // Ответы приветственного опроса: видит и меняет только сам пользователь
+    match /onboard/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['a'])
+        && request.resource.data.a is string && request.resource.data.a.size() <= 300;
+    }
   }
 }
