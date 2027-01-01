@@ -1029,7 +1029,35 @@ html,body{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .rlg-i{position:relative;aspect-ratio:9/14;border:0;background:#1d1820 center/cover;color:#fff}
 .rlg-i span{position:absolute;left:6px;bottom:5px;font-size:12px;text-shadow:0 1px 3px #000}.rlg-i em{position:absolute;right:6px;top:5px;font-style:normal;font-size:12px}
 </style>
+<style>
+html:not(.authed) body>:not(#gate){visibility:hidden!important}
+.authed #gate{display:none}
+#gate{position:fixed;inset:0;z-index:2147483647;overflow:auto;color:#fff;font-family:system-ui,sans-serif;background:linear-gradient(#a21caf,#4c1070 26%,#1a0826 52%,#070508 75%) #070508;padding:env(safe-area-inset-top) 22px env(safe-area-inset-bottom)}
+#gate *{box-sizing:border-box}#gate [hidden]{display:none!important}
+#gate .gx{max-width:360px;margin:auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:11px;padding:20px 0;text-align:center}
+#gate img{width:84px;height:84px;margin:0 auto}#gate h1{margin:6px 0 0;font-size:28px}#gate p{margin:0;color:#cbbfd3}
+#gate form{display:flex;flex-direction:column;gap:11px}
+#gate input:not([type=checkbox]){height:52px;border:0;border-radius:15px;padding:0 16px;background:#ffffff17;color:#fff;font-size:16px;width:100%}
+#gate button{min-height:50px;border:0;border-radius:99px;font:600 15px system-ui,sans-serif;cursor:pointer;background:#ffffff1c;color:#fff}
+#gate button[data-p=google]{background:#fff;color:#111}#gate .go{background:linear-gradient(90deg,#c026d3,#7c3aed)}
+#gate .gg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#gate .gc{display:flex;gap:9px;text-align:left;font-size:13px;color:#cbbfd3}#gate a{color:#fff}
+#gate .gw,#gate .gf,#gate .gl button{background:none;min-height:34px;font-weight:500;color:#d9cfe0}
+#gate .gl{display:flex;justify-content:center;gap:8px}#gate .ge{color:#ff9db0;min-height:20px;font-size:14px}
+#gate :focus-visible{outline:2px solid #e879f9;outline-offset:2px}
+#gate.wait .gx>:not(img){visibility:hidden}
+</style>
 </head><body>
+<div id="gate" class="wait"><div class="gx">
+<img src="logo.png" alt="FION"><h1></h1><p class="gs"></p>
+<form hidden><input id="gn" autocomplete="name"><input id="ge" type="email" placeholder="Email" autocomplete="email"><input id="gp" type="password" autocomplete="current-password"><button type="submit" class="go"></button></form>
+<button type="button" class="gf" hidden></button>
+<label class="gc"><input type="checkbox" id="gk"><span></span></label>
+<button type="button" data-p="google"></button>
+<div class="gg"><button type="button" data-p="facebook">Facebook</button><button type="button" data-p="vk">VK</button><button type="button" data-p="microsoft">Microsoft</button><button type="button" data-p="github">GitHub</button></div>
+<button type="button" class="gm"></button><p class="ge" role="alert"></p><button type="button" class="gw"></button>
+<div class="gl"><button type="button" data-l="uz">O'zbekcha</button><button type="button" data-l="ru">Русский</button><button type="button" data-l="en">English</button></div>
+</div></div>
 <div id="kd-splash" aria-hidden="true"><img src="logo.png" alt=""><b>FION</b></div>
 <style>#kd-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#2a0b45,#070508 70%);color:#fff;font:800 30px system-ui,sans-serif;letter-spacing:.3em;pointer-events:none;animation:kds-out .45s 1.5s forwards}
 #kd-splash img{width:112px;height:112px;border-radius:28px;animation:kds-in .8s cubic-bezier(.2,1.5,.4,1) both,kds-glow 1.2s .5s both}
@@ -1829,7 +1857,7 @@ window.KG={db,auth,doc,getDoc,setDoc,getDocs,collection,query,orderBy,limit,serv
 const TC={},PF=new Set();/* v143: кэш сообщений по комнатам -> чат открывается мгновенно */
 import{getDocFromCache,getDocFromServer,getDocsFromCache,getDocsFromServer}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import{increment,startAfter}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import{deleteUser,reauthenticateWithCredential,EmailAuthProvider,reauthenticateWithPopup}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{deleteUser,reauthenticateWithCredential,EmailAuthProvider,reauthenticateWithPopup,OAuthProvider}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getMessaging,getToken,isSupported}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 /* Ссылка на бесплатный push-сервер (Cloudflare Worker). Пусто = push при закрытом приложении выключен */
 const PUSH_URL="https://late-cell-a0b6kodyol-push.gggggg33333yccy.workers.dev/";
@@ -4058,7 +4086,7 @@ function banUI(on){let o=document.getElementById("banScr");if(!on){o&&o.remove()
 function banWatch(u){bnUn&&bnUn();bnUn=null;banUI(false);if(u)bnUn=onSnapshot(doc(db,"bans",u.uid),d=>banUI(d.exists()),()=>{})}
 onAuthStateChanged(auth,async u=>{me=u;kpBlWatch(u);setTimeout(()=>{syncDr();supWatch()},300);banWatch(u);K_callStop();K_pstopSelf();um&&um();uu&&uu();im&&im();un&&un();
  if(u){vLoad();K_callInit(u);G_init(u);K_pinit(u);pushInit(u);proWatch(u);const r=doc(db,"users",u.uid),s=await getDocFromCache(r).then(c=>c.exists()?c:getDoc(r)).catch(()=>getDoc(r).catch(()=>null));
-  if(s&&!s.exists()){const dn=(u.displayName||(u.email||"").split("@")[0]||"").slice(0,30);
+  if(s&&!s.exists()){const dn=(window.KD_nm||u.displayName||(u.email||"").split("@")[0]||"").slice(0,30);
    try{await window.kdPickLang()}catch(e){}
    const okU=await askUsername(u,r,dn);if(!okU)return}
   um=onSnapshot(r,d=>{MY=d.data()||{};window.KD_me=MY;window.KD_home&&window.KD_home();navAv();if(window.curV=="me")window.R.me()});
@@ -4325,7 +4353,8 @@ function kpSetPaint(){const w=document.querySelector("#v-set .wrap");if(!w)retur
 /* ----- удаление аккаунта ----- */
 async function kpReauth(u,pw){const pr=(u.providerData||[]).map(p=>p.providerId);
  if(pr.includes("password")){await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw));return}
- if(pr.includes("google.com")){await reauthenticateWithPopup(u,new GoogleAuthProvider())}}
+ if(pr.includes("google.com")){await reauthenticateWithPopup(u,new GoogleAuthProvider());return}
+  if(pr[0])await reauthenticateWithPopup(u,new OAuthProvider(pr[0]))}
 async function kpWipe(u){const uid=u.uid,uname=MY&&MY.username;
  try{um&&um();uu&&uu();im&&im();un&&un();um=uu=im=un=null}catch(e){}
  const run=async f=>{try{await f()}catch(e){console.warn("wipe:",e&&e.code||e)}};
@@ -6359,4 +6388,5 @@ addEventListener("kd:save",later);addEventListener("kd:act",later);addEventListe
 document.addEventListener("visibilitychange",sync);
 setInterval(()=>{if(!document.hidden)sync()},12e4);
 </script>
+<script type="module" src="gate.js"></script>
 </body></html>
