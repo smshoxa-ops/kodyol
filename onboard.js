@@ -15,7 +15,7 @@ let step=0,q=0,right=0,o,user=null,seen=false;
 const p=(n,i)=>X[l][n].split("|")[i],el=(t,c,x)=>{const e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},btn=(c,x,f)=>{const b=el("button",c,x);b.type="button";b.onclick=f;return b};
 function route(){const tr=TR[a.i[0]??7],ls=W.CR?.[tr]?.ls||[1];let skip=0;if(a.score===3)skip=Math.floor(ls.length/2);else if(a.score===2)skip=Math.min(2,ls.length-1);return{tr,ls:ls.slice(skip)}}
 const title=n=>{try{return W.LL[n-1]||n}catch(e){return n}};
-function close(){put("kd_onb","1");o?.remove();o=null}
+function close(){put("kd_onb","1");const x=o;o=null;if(!x)return;x.classList.add("out");const g=D.getElementById("gate");if(g){g.classList.remove("in");void g.offsetWidth;g.classList.add("in")}setTimeout(()=>x.remove(),460)}
 function done(){seen=true;close();if(user){put("kd_ans",JSON.stringify(a));save();myway()}}
 async function save(){const id=user.uid;put("kd_owner",id);put("kd_seen_"+id,"1");try{const K=W.KG;await K.setDoc(K.doc(K.db,"onboard",id),{a:JSON.stringify(a)})}catch(e){console.warn("onboard",e.code||e)}}
 function myway(){D.getElementById("myway")?.remove();const w=btn("",p(8,6),()=>W.openLesson?.(route().ls[0]));w.id="myway";D.body.append(w)}
