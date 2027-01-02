@@ -6399,15 +6399,15 @@ setInterval(()=>{if(!document.hidden)sync()},12e4);
 <script src="onboard.js"></script>
 <script type="module" src="gate.js"></script>
 <style id="ui3d">
-html body #wc,html body #gate#gate,html body #gate#gate.mail{background:radial-gradient(120% 55% at 50% 0,#ff4a1c66,transparent 70%),radial-gradient(80% 40% at 100% 100%,#ffb21e26,transparent 70%),#232327;color:#fff}
-html body #wc .ft{background:linear-gradient(transparent,#232327 22%)}
-html body #wc h1,html body #gate#gate h1{color:#fff;font-weight:900;text-shadow:0 3px 0 #a81d10,0 10px 24px #ff4a1c88}
+html body #wc,html body #gate#gate,html body #gate#gate.mail{background:#26262a;color:#fff}
+html body #wc .ft{background:#26262a;box-shadow:none}
+html body #wc h1,html body #gate#gate h1{color:#fff;font-weight:900;text-shadow:0 3px 0 #0006}
 html body #wc p,html body #gate#gate p,html body #gate#gate .gc,html body #gate#gate .gw,html body #gate#gate .gf,html body #gate#gate .gl button{color:#d6d4da}
 html body #gate#gate .ge{color:#ff9d8f}
 /* 3D-кнопки */
-html body #wc button:not(.ln,.bk),html body #gate#gate button:not(.gw,.gf,.gb,.gl button){border:0;border-radius:18px;background:linear-gradient(#4a4a52,#34343b);color:#fff;box-shadow:inset 0 1px 0 #ffffff33,0 5px 0 #17171a,0 10px 18px #0007;margin-bottom:5px;transition:transform .1s,box-shadow .1s,filter .2s}
-html body #wc .go:not(:disabled),html body #wc .op button.on,html body #wc .lg button.on,html body #gate#gate .go,html body #gate#gate .gm{background:linear-gradient(100deg,#e51d14,#ff5a0f 52%,#ffb51f);color:#fff;font-weight:800;text-shadow:0 1px 2px #0008;box-shadow:inset 0 2px 0 #ffffff66,0 5px 0 #98170c,0 12px 24px #ff3d1466}
-html body #gate#gate [data-p=google]{background:linear-gradient(#fff,#ececf0);color:#17171a;box-shadow:0 5px 0 #a9a9b3,0 10px 18px #0007}
+html body #wc button:not(.ln,.bk),html body #gate#gate button:not(.gw,.gf,.gb,.gl button){border:0;border-radius:18px;background:linear-gradient(#4a4a52,#34343b);color:#fff;box-shadow:inset 0 1px 0 #ffffff33,0 5px 0 #17171a;margin-bottom:5px;transition:transform .1s,box-shadow .1s,filter .2s}
+html body #wc .go:not(:disabled),html body #wc .op button.on,html body #wc .lg button.on,html body #gate#gate .go,html body #gate#gate .gm{background:linear-gradient(100deg,#e51d14,#ff5a0f 52%,#ffb51f);color:#fff;font-weight:800;text-shadow:0 1px 2px #0008;box-shadow:inset 0 2px 0 #ffffff66,0 5px 0 #98170c}
+html body #gate#gate [data-p=google]{background:linear-gradient(#fff,#ececf0);color:#17171a;box-shadow:0 5px 0 #a9a9b3}
 html body #wc button:not(.ln,.bk):not(:disabled):active,html body #gate#gate button:not(.gw,.gf,.gl button):active{transform:translateY(4px);box-shadow:0 1px 0 #17171a}
 html body #wc button:disabled{filter:grayscale(.7);opacity:.6}
 html body #gate#gate .gc{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:16px;padding:14px}
@@ -6417,7 +6417,7 @@ html body #gate#gate input::placeholder{color:#a5a3ab}
 html body #gate#gate input:focus{border-color:#ff7a18}
 html body #wc .bar i{background:linear-gradient(90deg,#e51d14,#ffb51f)}
 html body #wc .bub{border-color:#55555e}
-html body #wc .bub:after{background:#232327;border-color:#55555e}
+html body #wc .bub:after{background:#26262a;border-color:#55555e}
 /* анимации: только transform и opacity, поэтому не тормозят */
 @keyframes u3in{from{opacity:0;transform:translateY(28px) scale(.94)}}
 @keyframes u3fl{50%{transform:translateY(-10px)}}
@@ -6430,5 +6430,8 @@ html body #wc .op button:nth-child(n+5),html body #gate.in .gx>:nth-child(5){ani
 html body #gate.in .gx>:nth-child(n+6){animation-delay:.3s!important}
 #wc.out{opacity:0;transform:scale(1.06);pointer-events:none;transition:opacity .45s,transform .45s}
 @media (prefers-reduced-motion:reduce){html body #wc *,html body #gate *{animation:none!important}}
+/* убираем фиолетовую карточку: класс .wb совпадал с другой кнопкой сайта */
+html body #wc .wb,html body #wc .wb:active{background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transform:none;cursor:auto;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 20px 0;min-height:100%;max-width:460px;flex-direction:column;gap:14px}
+html body #wc .wb:not([class*=" s"]){padding-bottom:20px}
 </style>
 </body></html>
