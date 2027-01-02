@@ -6295,7 +6295,8 @@ var w=document.querySelector("#v-set .wrap");if(!w)return;
  b.onclick=function(e){var i=[].indexOf.call(b.children,e.target);if(i<0)return;off=!!i;try{localStorage.setItem(c[0],off?"0":"1")}catch(x){}paint()};
  document.addEventListener("click",function(){setTimeout(paint,0)});paint()})
 })();</script>
-<script src="games.js?v=221" defer></script><script src="elo.js?v=228" defer></script>
+<script src="quiz.js" defer></script>
+<script src="games.js?v=229" defer></script><script src="elo.js?v=228" defer></script>
 <style>
 #c-prog{--a:#8b5cf6;display:grid;gap:12px;grid-template-columns:repeat(12,minmax(0,1fr));color:#f4f2fa;font-variant-numeric:tabular-nums}
 #v-prog{background:#08070c;color:#f4f2fa}#v-prog .wrap{max-width:980px}
@@ -6433,5 +6434,30 @@ html body #gate.in .gx>:nth-child(n+6){animation-delay:.3s!important}
 /* убираем фиолетовую карточку: класс .wb совпадал с другой кнопкой сайта */
 html body #wc .wb,html body #wc .wb:active{background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transform:none;cursor:auto;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 20px 0;min-height:100%;max-width:460px;flex-direction:column;gap:14px}
 html body #wc .wb:not([class*=" s"]){padding-bottom:20px}
+</style>
+<style id="ui3d-streak">
+html body .sk{--bg:#26262a;--card:#303036;--bd:#45454d;--tx:#fff;--mu:#b9b7c0;background:#26262a;color:#fff}
+html body .sk .sk-top,html body .sk .sk-hw{background:#26262a}
+html body .sk .sk-hw:before,html body .sk .sk-hw:after{display:none}
+html body .sk .sk-msg{background:#303036;color:#fff}
+html body .sk .sk-msg i svg{fill:#ffb51f}
+html body .sk .sk-n{text-shadow:0 5px 0 #a81d10}
+html body .sk .sk-st circle{fill:#ff5a0f}
+html body .sk .sk-tr i{background:linear-gradient(90deg,#e51d14,#ffb51f)}
+html body .sk .sk-bd.ok{border-color:#ff5a0f;background:#ff5a0f33}
+html body .sk .sk-bd.ok:before{background:#ff5a0f}
+html body .sk-fl linearGradient[id$="a"] stop:first-child,html body .sk-fl [id$="a"] stop:first-of-type{stop-color:#ffb51f}
+html body .sk-fl [id$="a"] stop:last-of-type{stop-color:#e51d14}
+html body .sk-fl [id$="b"] stop:first-of-type{stop-color:#fff3c4}
+html body .sk-fl [id$="b"] stop:last-of-type{stop-color:#ffb51f}
+html body .fh .fh-st{background:linear-gradient(145deg,#e51d14,#ff5a0f 55%,#ffb51f);box-shadow:0 6px 0 #98170c}
+@keyframes u3fire{50%{transform:scale(1.08) rotate(2deg)}}
+html body .sk .sk-hero .sk-fl{animation:u3fire 1.4s ease-in-out infinite!important}
+html body .sk .sk-body>*{animation:u3in .5s backwards!important}
+@media (prefers-reduced-motion:reduce){html body .sk *{animation:none!important}}
+html body .sk .sk-d.a{background:#ff5a0f;color:#fff}
+html body .sk .sk-d.a.r{box-shadow:1px 0 0 #ff5a0f}
+html body .sk .sk-d.t{box-shadow:0 0 0 2px #ffb51f inset}
+html body .sk .sk-hero .sk-fl{filter:drop-shadow(0 8px 12px #0006)}
 </style>
 </body></html>

@@ -650,5 +650,19 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['a'])
         && request.resource.data.a is string && request.resource.data.a.size() <= 300;
     }
+  
+    // FION Quiz: комнатой управляет ведущий, игрок пишет только свой ответ
+    match /rooms/{pin} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.host == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.host == request.auth.uid;
+      match /p/{uid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['n','k','i','a','at'])
+          && request.resource.data.n is string && request.resource.data.n.size() <= 24
+          && request.resource.data.at == request.time;
+      }
+    }
   }
 }
