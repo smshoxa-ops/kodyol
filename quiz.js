@@ -2,9 +2,6 @@
 (function(){
 var D=document,el,F,uns=[],tm,S={};
 var E=function(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})};
-var SAMPLE={title:'Основы веба',qs:[{t:'Что такое HTML?',o:['Язык разметки','База данных','Браузер','Сервер'],c:0,s:20},{t:'Чем задают цвет текста?',o:['HTML','CSS','SQL','Git'],c:1,s:20},{t:'typeof [] вернёт…',o:['array','list','object','null'],c:2,s:20}]};
-function load(){try{return JSON.parse(localStorage.getItem('fion_quizzes'))||[]}catch(e){return[]}}
-function store(a){try{localStorage.setItem('fion_quizzes',JSON.stringify(a))}catch(e){alert('Не удалось сохранить')}}
 async function fb(){if(F)return F;if(window.KQF)return F=window.KQF;var u='https://www.gstatic.com/firebasejs/10.12.2/firebase-',A=await import(u+'app.js'),M=await import(u+'firestore.js'),U=await import(u+'auth.js'),db=M.getFirestore(A.getApp()),au=U.getAuth(A.getApp());
  var R=function(p){return M.doc(db,p)};
  return F={me:function(){return au.currentUser},now:M.serverTimestamp,set:function(p,v){return M.setDoc(R(p),v)},upd:function(p,v){return M.updateDoc(R(p),v)},get:async function(p){var d=await M.getDoc(R(p));return d.exists()?d.data():null},
@@ -15,19 +12,103 @@ function close(){stop();el.remove();el=null}
 function view(h,back){el.innerHTML='<div class="q-w"><button class="q-x">'+(back?'‹ Назад':'✕ Выйти')+'</button>'+h+'</div>';el.querySelector('.q-x').onclick=back||close}
 function on(s,f){el.querySelectorAll(s).forEach(function(b){b.onclick=function(){f(b)}})}
 var btn=function(id,t,c){return'<button class="q-b '+(c||'')+'" id="'+id+'">'+t+'</button>'};
-function home(){stop();var a=[SAMPLE].concat(load());
- view('<h1>FION Quiz</h1><input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN-код комнаты">'+btn('join','Войти в игру','o')+btn('new','+ Создать викторину')+'<h3>Викторины</h3>'+a.map(function(z,i){return'<div class="q-c"><b>'+E(z.title)+'</b><small>Вопросов: '+z.qs.length+'</small><div><button class="q-b o" data-h="'+i+'">С друзьями</button><button class="q-b" data-s="'+i+'">Одному</button>'+(i?'<button class="q-b" data-d="'+i+'">🗑</button>':'')+'</div></div>'}).join(''));
- on('[data-h]',function(b){host(a[b.dataset.h])});on('[data-s]',function(b){solo(a[b.dataset.s],0,0)});
- on('[data-d]',function(b){if(confirm('Удалить викторину?')){var l=load();l.splice(b.dataset.d-1,1);store(l);home()}});
- on('#new',function(){edit({title:'',qs:[]})});on('#join',function(){join(el.querySelector('#pin').value.trim())})}
-function edit(z){var n=z.qs.length;
- view('<h2>Новая викторина</h2><input id="tt" maxlength="60" placeholder="Название" value="'+E(z.title)+'"><p>Добавлено вопросов: '+n+'</p><div class="q-c"><input id="qt" maxlength="160" placeholder="Вопрос '+(n+1)+'">'+[0,1,2,3].map(function(i){return'<label><input type="radio" name="c" value="'+i+'"'+(i?'':' checked')+'><input class="op" maxlength="80" placeholder="Ответ '+(i+1)+(i>1?' (можно пусто)':'')+'"></label>'}).join('')+'<small>Отметьте кружком правильный ответ</small><select id="sec"><option>10</option><option selected>20</option><option>30</option><option>60</option></select><small>секунд на ответ</small></div>'+btn('add','Добавить вопрос')+btn('save','Сохранить викторину','o'),home);
- function add(){var t=el.querySelector('#qt').value.trim(),all=[].map.call(el.querySelectorAll('.op'),function(i){return i.value.trim()}),c=+el.querySelector('[name=c]:checked').value,o=all.filter(Boolean);
-  if(!t||o.length<2||!all[c]){alert('Нужен вопрос, минимум 2 ответа, и правильный не должен быть пустым');return false}
-  z.qs.push({t:t,o:o,c:all.slice(0,c).filter(Boolean).length,s:+el.querySelector('#sec').value});return true}
- function title(){z.title=el.querySelector('#tt').value.trim()}
- on('#add',function(){title();if(add())edit(z)});
- on('#save',function(){title();if(el.querySelector('#qt').value.trim()&&!add())return;if(!z.title||!z.qs.length)return alert('Нужно название и хотя бы один вопрос');var l=load();l.push(z);store(l);home()})}
+/* вопрос|правильный|неверные… ; уровни разделены пустой строкой */
+var BANK=[
+['🌐','Full Stack',`Что такое HTML?|Язык разметки|База данных|Браузер|Сервер
+Чем задают цвет текста на странице?|CSS|HTML|SQL|Git
+Что делает JavaScript на сайте?|Оживляет страницу|Хранит домен|Охлаждает сервер|Рисует только шрифты
+Что такое браузер?|Программа для открытия сайтов|Язык кода|Антивирус|Хостинг
+Какой тег создаёт ссылку?|<a>|<p>|<div>|<img>
+
+Где выполняется код backend?|На сервере|В мониторе|В CSS|В картинке
+Что такое API?|Способ общения программ|Тип файла|Вид монитора|Шрифт
+Зачем нужен Git?|Хранить историю изменений|Рисовать дизайн|Чистить вирусы|Ускорять интернет
+Какой метод HTTP обычно создаёт данные?|POST|GET|DELETE|HEAD
+Что значит статус 404?|Не найдено|Успех|Ошибка сервера|Нет интернета
+
+Чем PUT отличается от PATCH?|PUT заменяет ресурс целиком|PUT только читает|PATCH удаляет ресурс|Ничем
+Что такое CORS?|Правила запросов между сайтами|Язык стилей|Тип базы|Сжатие видео
+Что такое SSR?|Рендеринг на сервере|Шифрование диска|Вид тестов|Протокол почты
+Зачем нужен индекс в базе?|Быстрее искать|Занимать меньше места|Шифровать данные|Удалять дубли
+Что такое JWT?|Подписанный токен|Зашифрованный диск|Фреймворк CSS|Сервер картинок`],
+['🛡️','Cybersecurity',`Какой пароль надёжнее?|T7!kp#Rz92qL|12345678|password|qwerty
+Что такое фишинг?|Обман ради паролей и денег|Ремонт сети|Вид антивируса|Быстрый интернет
+Что означает 2FA?|Двойная проверка входа|Два пароля подряд|Два браузера|Копия файла
+Кому можно сказать код из SMS?|Никому|Сотруднику банка|Другу в чате|Тех. поддержке
+Замок в адресной строке значит, что…|Соединение зашифровано|Сайт точно честный|Нет рекламы|Вирусов не бывает
+
+Что делает VPN?|Шифрует трафик до VPN-сервера|Удаляет вирусы|Ускоряет процессор|Создаёт пароли
+Что такое ransomware?|Вирус-вымогатель|Антивирус|Вид роутера|Резервная копия
+Как хранить пароли на сервере?|Хэш с солью|Открытым текстом|В названии файла|В cookie
+Что такое брандмауэр?|Фильтр сетевого трафика|Вид кабеля|Поисковик|Редактор кода
+Что такое социальная инженерия?|Манипуляция людьми|Стройка серверов|Сеть друзей|Язык программирования
+
+Как защититься от SQL-инъекций?|Параметризованные запросы|Длинный домен|Тёмная тема|Сжатие ответа
+Что такое XSS?|Внедрение скрипта в страницу|Перегрузка диска|Вид шифра|Кража кабеля
+Какой алгоритм асимметричный?|RSA|AES|ChaCha20|DES
+Что такое атака man-in-the-middle?|Перехват связи между сторонами|Подбор пароля по словарю|Перегрузка сайта|Кража телефона
+Что такое уязвимость zero-day?|Ещё без исправления|Старая и исправленная|Ошибка в полночь|Пустой пароль`],
+['🎨','Frontend',`Что такое CSS?|Язык стилей|Язык запросов|Сервер|База данных
+Какой тег вставляет картинку?|<img>|<pic>|<a>|<ul>
+Какой тег главный заголовок?|<h1>|<h6>|<head>|<title>
+Что меняет свойство font-size?|Размер шрифта|Цвет фона|Отступ|Ширину экрана
+Где пишут интерактивную логику?|JavaScript|HTML|PNG|CSV
+
+Для чего нужен Flexbox?|Располагать элементы|Хранить пароли|Сжимать видео|Писать запросы
+Что такое адаптивный дизайн?|Подстройка под экран|Смена языка|Тёмный цвет|Быстрый сервер
+Что такое DOM?|Дерево элементов страницы|Домен сайта|Тип памяти|Стиль кнопки
+Что такое компонент в React?|Часть интерфейса|Сервер|Таблица базы|Кабель
+Что вернёт typeof []?|object|array|list|null
+
+Что такое замыкание?|Функция помнит внешние переменные|Закрытие вкладки|Конец цикла|Ошибка синтаксиса
+Что даёт async/await?|Удобную работу с промисами|Новый поток|Сжатие кода|Шифрование
+У какого селектора выше приоритет?|#id|.class|div|*
+Зачем key в списках React?|Различать элементы|Шифровать список|Задавать цвет|Сортировать массив
+Какое свойство анимировать дешевле?|transform|width|margin|top`],
+['⚙️','Backend',`Что такое сервер?|Компьютер, отвечающий на запросы|Монитор|Браузер|Мышь
+Где хранят данные пользователей?|В базе данных|В CSS|В фавиконе|В шрифте
+Что такое Node.js?|Среда для JavaScript вне браузера|Редактор фото|База данных|Язык стилей
+Что такое JSON?|Текстовый формат данных|Вирус|Операционная система|Кабель
+Какой язык для запросов к базе?|SQL|HTML|CSS|SVG
+
+Что такое Express?|Фреймворк для Node.js|Почта|Антивирус|Браузер
+Что такое REST?|Стиль построения API|Перерыв сервера|Язык разметки|Вид диска
+Что значит статус 500?|Ошибка сервера|Успех|Не найдено|Перенаправление
+Что делает JOIN в SQL?|Объединяет таблицы|Удаляет базу|Создаёт пароль|Сжимает строки
+Где хранить секретные ключи?|В переменных окружения|В коде на GitHub|В HTML|В названии домена
+
+Что такое транзакция?|Всё выполняется или ничего|Копия сервера|Вид запроса GET|Сжатие таблицы
+Что такое идемпотентность?|Повтор не меняет результат|Очень быстрый ответ|Шифрование базы|Два сервера
+Зачем нужен Docker?|Запуск в контейнерах|Дизайн кнопок|Поиск багов в CSS|Хранение паролей
+Что такое кэш?|Быстрая копия данных|Вид оплаты|Ошибка памяти|Тип пароля
+Что такое rate limiting?|Ограничение частоты запросов|Оценка сайта|Скорость диска|Длина пароля`],
+['📊','Data Science',`Какой язык популярен в Data Science?|Python|HTML|CSS|Bash
+Что такое датасет?|Набор данных|Вид монитора|Пароль|Сервер
+Как найти среднее?|Сумма делить на количество|Самое большое число|Середина списка|Самое частое число
+Чем удобно показать изменение по времени?|Линейный график|Пароль|Круглая кнопка|Список файлов
+Какая библиотека для таблиц в Python?|pandas|React|Express|Flask
+
+Что такое медиана?|Середина отсортированных данных|Сумма чисел|Самое частое число|Разброс
+Для чего NumPy?|Расчёты с массивами|Дизайн сайтов|Отправка писем|Защита сети
+Что делают при очистке данных?|Убирают ошибки и дубли|Удаляют всё|Красят таблицу|Шифруют диск
+Что такое машинное обучение?|Модель учится на данных|Ремонт станков|Ручной ввод|Печать отчётов
+Корреляция означает…|Связь между величинами|Обязательно причину|Ошибку в данных|Среднее значение
+
+Что такое переобучение?|Модель заучила обучающие данные|Долгое обучение|Мало признаков|Поломка сервера
+Зачем тестовая выборка?|Проверить на новых данных|Обучить быстрее|Хранить пароли|Чистить пропуски
+Какая задача предсказывает число?|Регрессия|Классификация|Кластеризация|Сортировка
+Что такое кластеризация?|Группировка без меток|Предсказание цены|Удаление дублей|Рисование графика
+Что показывает recall?|Долю найденных положительных|Скорость модели|Размер данных|Число признаков`]];
+var LV=[['🌱','Лёгкий','Для новичков',20],['🔥','Нормальный','Уже кое-что знаешь',20],['💀','Сложный','Настоящий вызов',30]];
+function mix(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a}
+function make(c,l){var lines=BANK[c][2].split('\n\n')[l].split('\n');return{title:BANK[c][1],qs:mix(lines).map(function(s){var p=s.split('|'),right=p[1],o=mix(p.slice(1));return{t:p[0],o:o,c:o.indexOf(right),s:LV[l][3]}})}}
+function card(i,icon,name,sub){return'<button class="q-pick p'+i+'" data-i="'+i+'" style="animation-delay:'+i*90+'ms"><em>'+icon+'</em><span><b>'+name+'</b><small>'+sub+'</small></span></button>'}
+function home(){stop();view('<h1>FION Quiz</h1><p>Выбери курс</p>'+BANK.map(function(b,i){return card(i,b[0],b[1],'3 уровня сложности')}).join('')+'<input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN-код комнаты">'+btn('join','Войти в игру друга','o'));
+ on('[data-i]',function(b){level(+b.dataset.i)});on('#join',function(){join(el.querySelector('#pin').value.trim())})}
+function level(c){view('<h2>'+BANK[c][0]+' '+BANK[c][1]+'</h2><p>Выбери сложность</p>'+LV.map(function(l,i){return card(i,l[0],l[1],l[2])}).join(''),home);
+ on('[data-i]',function(b){mode(c,+b.dataset.i)})}
+function mode(c,l){view('<h2>'+BANK[c][1]+' · '+LV[l][1]+'</h2><p>Как играем?</p>'+card(0,'👤','Один','Проверь себя')+card(1,'👥','С друзьями','Комната с PIN-кодом'),function(){level(c)});
+ on('[data-i]',function(b){var z=make(c,l);+b.dataset.i?host(z):solo(z,0,0)})}
 function ask(q,head,pick){var left=q.s;
  view('<p>'+head+' · <b id="t">'+left+'</b> c</p><h2>'+E(q.t)+'</h2><div class="q-g">'+q.o.map(function(o,i){return'<button class="q-a a'+i+'" data-a="'+i+'">'+'▲◆●■'[i]+' '+E(o)+'</button>'}).join('')+'</div><p id="msg"></p>');
  on('[data-a]',function(b){if(pick)pick(+b.dataset.a,b)})}
@@ -62,5 +143,5 @@ async function join(pin){if(!/^\d{6}$/.test(pin))return alert('Введите 6 
   if(r.st==='lobby')view('<h2>Вы в игре!</h2><p>'+E(name)+', ждём начала…</p>',home);
   else if(r.st==='q'){if(done===r.i)return;ask(r.q,'Вопрос '+(r.i+1),function(a){if(done===r.i)return;done=r.i;F.set(mine,{n:name,k:k,i:r.i,a:a,at:F.now()}).catch(err);el.querySelectorAll('[data-a]').forEach(function(b){b.disabled=true;if(+b.dataset.a!==a)b.style.opacity=.3});el.querySelector('#msg').textContent='Ответ принят'});timer(r.q.s,function(){el.querySelectorAll('[data-a]').forEach(function(b){b.disabled=true})})}
   else{var x=r.sc[me.uid]||{s:0,g:0};view('<h1>'+(r.st==='end'?'🏆 Финал':x.g?'Верно! +'+x.g:'Мимо')+'</h1><h3>Ваши очки: '+x.s+'</h3>'+table(r.sc,r.st==='end'?99:5),home)}}))}
-window.kdKahoot=function(){if(el)close();if(!D.getElementById('q-css'))D.head.insertAdjacentHTML('beforeend','<style id="q-css">#fq{position:fixed;inset:0;z-index:2000;overflow:auto;background:#26262a;color:#fff;text-align:center;font-family:Inter,system-ui,sans-serif}#fq *{box-sizing:border-box}.q-w{max-width:520px;margin:auto;padding:16px 16px 48px}.q-x{display:block;background:none;border:0;color:#bbb;padding:8px 0;font-size:15px}#fq input:not([type=radio]),#fq select{width:100%;padding:14px;margin:6px 0;border-radius:14px;border:2px solid #45454d;background:#17171a;color:#fff;font-size:16px}#fq label{display:flex;gap:8px;align-items:center}#fq input[type=radio]{width:22px;height:22px;flex:none;accent-color:#ff5a0f}.q-b,.q-a{border:0;border-radius:16px;padding:14px 18px;color:#fff;font:700 16px Inter,system-ui,sans-serif;background:#45454d;box-shadow:0 5px 0 #17171a;margin:6px 4px 10px;cursor:pointer}.q-b:active,.q-a:active{transform:translateY(4px);box-shadow:none}.q-w>.q-b{width:100%}.q-b.o{background:linear-gradient(100deg,#e51d14,#ff5a0f 55%,#ffa91f);box-shadow:0 5px 0 #98170c}.q-c{background:#303036;border-radius:20px;padding:14px;margin:12px 0}.q-c b,.q-c small{display:block}.q-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.q-a{min-height:110px;overflow-wrap:anywhere}.a0{background:#e0323c}.a1{background:#1f6fd6}.a2{background:#b97f00}.a3{background:#23873a}.q-r{display:flex;justify-content:space-between;background:#303036;padding:14px;border-radius:14px;margin:8px 0}.q-pin{font-size:56px;letter-spacing:8px;margin:0;color:#ffa91f}.q-n{display:inline-block;background:#45454d;border-radius:99px;padding:8px 14px;margin:4px}</style>');el=D.createElement('div');el.id='fq';D.body.append(el);home()};
+window.kdKahoot=function(){if(el)close();if(!D.getElementById('q-css'))D.head.insertAdjacentHTML('beforeend','<style id="q-css">#fq{position:fixed;inset:0;z-index:2000;overflow:auto;background:#26262a;color:#fff;text-align:center;font-family:Inter,system-ui,sans-serif}#fq *{box-sizing:border-box}.q-w{max-width:520px;margin:auto;padding:16px 16px 48px}.q-x{display:block;background:none;border:0;color:#bbb;padding:8px 0;font-size:15px}#fq input:not([type=radio]),#fq select{width:100%;padding:14px;margin:6px 0;border-radius:14px;border:2px solid #45454d;background:#17171a;color:#fff;font-size:16px}#fq label{display:flex;gap:8px;align-items:center}#fq input[type=radio]{width:22px;height:22px;flex:none;accent-color:#ff5a0f}.q-b,.q-a{border:0;border-radius:16px;padding:14px 18px;color:#fff;font:700 16px Inter,system-ui,sans-serif;background:#45454d;box-shadow:0 5px 0 #17171a;margin:6px 4px 10px;cursor:pointer}.q-b:active,.q-a:active{transform:translateY(4px);box-shadow:none}.q-w>.q-b{width:100%;margin-left:0;margin-right:0}.q-b.o{background:linear-gradient(100deg,#e51d14,#ff5a0f 55%,#ffa91f);box-shadow:0 5px 0 #98170c}.q-c{background:#303036;border-radius:20px;padding:14px;margin:12px 0}.q-c b,.q-c small{display:block}.q-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.q-a{min-height:110px;overflow-wrap:anywhere}.a0{background:#e0323c}.a1{background:#1f6fd6}.a2{background:#b97f00}.a3{background:#23873a}.q-r{display:flex;justify-content:space-between;background:#303036;padding:14px;border-radius:14px;margin:8px 0}.q-pin{font-size:56px;letter-spacing:8px;margin:0;color:#ffa91f}.q-n{display:inline-block;background:#45454d;border-radius:99px;padding:8px 14px;margin:4px}.q-pick{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:0;border-radius:22px;padding:16px 20px;margin:0 0 14px;color:#fff;font-family:inherit;cursor:pointer;box-shadow:0 6px 0 #0007;animation:qin .5s cubic-bezier(.2,1.4,.4,1) backwards}.q-pick:active{transform:translateY(5px);box-shadow:none}.q-pick em{font-size:36px;font-style:normal;animation:qbob 2.4s ease-in-out infinite}.q-pick b{display:block;font-size:20px}.q-pick small{opacity:.85}.p0{background:#1f6fd6}.p1{background:#e0323c}.p2{background:#8a3fc7}.p3{background:#23873a}.p4{background:#b97f00}.q-w h1,.q-w h2{animation:qin .5s cubic-bezier(.2,1.6,.4,1) backwards}.q-a,.q-r{animation:qin .45s cubic-bezier(.2,1.4,.4,1) backwards}.q-a:nth-child(2),.q-r:nth-of-type(2){animation-delay:.08s}.q-a:nth-child(3),.q-r:nth-of-type(3){animation-delay:.16s}.q-a:nth-child(4),.q-r:nth-of-type(4){animation-delay:.24s}@keyframes qin{from{opacity:0;transform:translateY(30px) scale(.85)}}@keyframes qbob{50%{transform:translateY(-5px) rotate(6deg)}}@media (prefers-reduced-motion:reduce){#fq *{animation:none!important}}</style>');el=D.createElement('div');el.id='fq';D.body.append(el);home()};
 })();
